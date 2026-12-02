@@ -43,6 +43,8 @@ body.darktop:not(.arch) header{color:#fff}
 body.darktop:not(.arch) #steps .ib,body.darktop:not(.arch) .lang .ib{color:rgba(255,255,255,.62)}
 body.darktop:not(.arch) #steps button.ib.on,body.darktop:not(.arch) #steps .ib:hover,body.darktop:not(.arch) .lang .ib.on{color:#fff}
 body.darktop:not(.arch) #steps button.ib.on{border-bottom-color:#fff}
+body.darktop:not(.arch) #zs .zt,body.darktop:not(.arch) #zs .zf{background:#fff}
+body.darktop:not(.arch) #zs .zk{background:#000;border-color:#fff}
 /* canvas: the whole window */
 .app{position:absolute;inset:0;background:var(--bg)}
 .ws{position:absolute;inset:0;display:flex}
@@ -943,9 +945,11 @@ if($("simpage").checked){const c2=document.createElement("canvas");c2.width=Math
 draw(c2.getContext("2d"),z,"sim",s,0,1,false);doc.addPage("a4",c2.width>c2.height?"l":"p");put(c2)}
 try{doc.save("knit-chart.pdf")}catch(e){window.open(doc.output("bloburl"),"_blank")}
 }
-function saveJPG(){if(!bits)return;window.__scr=0;window.__ext=null;const s=S(),z=16,g=dims(z,s),c=document.createElement("canvas");c.width=Math.ceil(g.W);c.height=Math.ceil(g.H);
-const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);draw(ctx,z,modeR,s,0,1,false);
-const a=document.createElement("a");a.download=modeR==="sim"?"knit-simulation.jpg":"knit-chart.jpg";a.href=c.toDataURL("image/jpeg",.92);a.click();render()}
+function saveJPG(){if(!bits)return;window.__scr=0;window.__ext=null;const s=S(),z=16,g=dims(z,s),c=document.createElement("canvas"),sim=modeR==="sim";
+/* simulation: just the stitched piece, edge to edge (no white margin); rendered at up to 4x for a sharp image */
+const W=sim?s.cols*z:g.W,H=sim?s.rows*g.ch:g.H,k=Math.max(1,Math.min(4,12000/W,12000/H));c.width=Math.floor(W*k);c.height=Math.floor(H*k);
+const ctx=c.getContext("2d");ctx.fillStyle=sim?s.b:"#fff";ctx.fillRect(0,0,c.width,c.height);ctx.scale(k,k);if(sim)ctx.translate(-g.L,-g.T);draw(ctx,z,modeR,s,0,k,false);
+const a=document.createElement("a");a.download=sim?"knit-simulation.jpg":"knit-chart.jpg";a.href=c.toDataURL("image/jpeg",.95);a.click();render()}
 $("lko").onclick=()=>{lang="ko";applyLang()};$("len").onclick=()=>{lang="en";applyLang()};
 ["colA","colB"].forEach(i=>$(i).addEventListener("input",render));
 document.fonts.ready.then(()=>fitBar());icons();applyLang();pushHist();applyView();goStep(1);paintR();updPanel();["cols","rows"].forEach(k=>{$(k).disabled=autoSize;$(k+"R").disabled=autoSize});build();
