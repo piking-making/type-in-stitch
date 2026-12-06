@@ -177,7 +177,37 @@ dialog label{display:block;font-size:11px;color:var(--mute);margin:10px 0 4px}
 dialog input[type=text]{width:100%;height:28px;padding:0 8px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--fg);font:500 12px "Noto Sans KR",sans-serif}
 .dbtns{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}.dbtns button{min-width:80px}
 .hint{font-size:11px;color:var(--mute);line-height:1.5;margin:0}
-@media (max-width:820px){header{flex-wrap:wrap;gap:10px;padding:12px 16px;height:auto}.logo{font-size:28px}#steps{margin:0;gap:32px}.lang{margin:0 0 0 auto}.drow{flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px)}}
+/* ---- phone / narrow screens ---- */
+@media (max-width:820px){
+body{height:100vh;height:100dvh}
+header{height:56px;padding:10px 12px 0;align-items:center}
+.logo{font-size:18px;gap:6px}.logo span{padding-bottom:2px;border-bottom-width:1.5px}.logo .in{margin-top:5px;padding-top:1px;border-top-width:1.5px}
+#steps{margin:0 14px 0 auto;gap:14px}#steps .ib{font-size:14px;padding-bottom:3px}
+.lang{margin:0;gap:8px}.lang .ib{font-size:12px;min-width:18px}
+#zs{right:8px;height:180px;margin-top:-110px}
+.dock{bottom:0;pointer-events:auto}
+.dkin{flex-direction:row;align-items:center;gap:8px;width:100%;overflow-x:auto;overflow-y:hidden;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.dkin::-webkit-scrollbar{display:none}
+.dtop,.dright,.drow{display:contents}
+#undoC{order:0}.drow>*{order:1}.dright>.pw{order:2}#upbtn{order:3}
+.pop{position:fixed;left:50%;right:auto;top:auto;transform:translateX(-50%);bottom:calc(70px + env(safe-area-inset-bottom,0px))!important;max-width:calc(100vw - 24px)}
+.pop::after{display:none}
+#gPop{left:50%;right:auto;transform:translateX(-50%)}
+#sPop{flex-wrap:wrap}
+#arch{inset:56px 0 0;padding:12px 12px 30px}
+#arGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.card{width:auto;height:auto;aspect-ratio:264/170}.card canvas{width:100%!important;height:100%!important}
+.arStage{width:calc(100vw - 24px)}
+.arPanel{padding:14px 14px 16px}
+.arBig{max-height:none}
+.arInfo{flex-direction:column;gap:12px;margin-top:14px}
+.arInfo h3{font-size:17px;line-height:22px}.arInfo p{margin-top:6px;font-size:14px}
+.arMeta{width:100%;margin-top:0}
+.arSide{left:auto;right:0;top:auto;bottom:calc(100% + 10px);flex-direction:row}
+#arPrev,#arNext{width:36px;height:36px;margin:0;top:calc(14px + (100vw - 52px) * .321 - 18px);background:#fff;border-radius:10px;box-shadow:var(--shadow)}
+#arPrev{right:auto;left:6px}#arNext{left:auto;right:6px}
+#arPrev svg,#arNext svg{width:9px;height:18px}
+}
 </style>
 </head>
 <body data-step="1">
@@ -654,7 +684,7 @@ if(ly&&hasSel()){ctx.fillStyle="rgba(60,120,255,.32)";ly.lines.forEach(l=>l.g.fo
 const ar=rectOf(ab,g,z);
 if(!ab.text){ctx.fillStyle="rgba(128,128,128,.9)";ctx.font='13px "Noto Sans KR",sans-serif';ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(TX[lang].ph,ar.x+ar.w/2,ar.y+ar.h/2)}
 else if(document.activeElement===txtEl&&!hasSel()&&caretOn){const c=caretPos(selR.a);if(c){ctx.fillStyle=cc;ctx.fillRect(L+c.x*kx-1,T+(c.y+c.h*.1)*ky,2,c.h*.8*ky)}}}}
-const cvO=$("cvO"),HEAD=86,DOCK=140;
+const cvO=$("cvO");let HEAD=86,DOCK=140;const layoutK=()=>{const m=innerWidth<=820;HEAD=m?56:86;DOCK=m?62:140};layoutK();
 let rq=0,dAll=true,dCells=null,pin=null,fitWas=true;
 function render(){dAll=true;sched()}
 function renderOv(){sched()}
@@ -672,8 +702,8 @@ else if(dCells){const[q0,r0,q1,r1]=dCells,ctx=cv.getContext("2d"),E={x0:g.L+(q0-
  if(k==="sim")simDraw(ctx,s,g,z,dpr,E);else{ctx.clearRect(E.x0,E.y0,E.x1-E.x0,E.y1-E.y0);draw(ctx,z,"chart",s,0,dpr,false)}ctx.restore()}
 dAll=false;dCells=null;
 const o=cvO.getContext("2d");o.save();o.setTransform(1,0,0,1,0,0);o.clearRect(0,0,cvO.width,cvO.height);o.restore();if(!drawMode)textOverlay(o,g,z,s,"#2d7ff9")}
-function fitZoom(){const s=S(),p=$("pcR"),pw=p.clientWidth,ph=p.clientHeight;if(!pw)return;const vh=p.parentElement.parentElement.classList.contains("chartv")?ph-HEAD-DOCK:ph-HEAD-DOCK;
-const sim=modeR==="sim",zw=(pw-(sim?120:224))/s.cols,zh=(vh-(sim?10:92))/(s.rows*s.gst/s.grw);
+function fitZoom(){layoutK();const s=S(),p=$("pcR"),pw=p.clientWidth,ph=p.clientHeight;if(!pw)return;const mob=innerWidth<=820;const vh=p.parentElement.parentElement.classList.contains("chartv")?ph-HEAD-DOCK:ph-HEAD-DOCK;
+const sim=modeR==="sim",zw=(pw-(mob?(sim?64:96):(sim?120:224)))/s.cols,zh=(vh-(sim?10:92))/(s.rows*s.gst/s.grw);
 $("zoom").value=clamp(Math.floor(Math.min(zw,zh)*2)/2,2,40);paintZ()}
 function updLabels(){const t=TX[lang];$("lblL").textContent=step===3?t.chart:t.bef;$("lblR").textContent=step===3?t.sim:step===2?t.s2:t.aft}
 
@@ -848,6 +878,7 @@ async function arDeleteCur(){const it=AR.items[arIdx],t=TX[lang];if(!it)return;c
 $("arDelB").onclick=arDeleteCur;
 $("arPrev").onclick=()=>arStep(-1);$("arNext").onclick=()=>arStep(1);$("arClose").onclick=arCloseView;
 $("arLoadB").onclick=()=>{const it=AR.items[arIdx];if(!it)return;arCloseView();loadDesign(arDesign(it))};
+{let sx=null;const bg=$("arBig");bg.addEventListener("pointerdown",e=>{sx=e.clientX});bg.addEventListener("pointerup",e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>40)arStep(dx<0?1:-1)});bg.style.touchAction="pan-y"}
 $("arView").addEventListener("click",e=>{if(e.target===$("arView"))arCloseView()});
 document.addEventListener("keydown",e=>{if($("arView").hidden)return;if(e.key==="ArrowLeft"){e.preventDefault();arStep(-1)}else if(e.key==="ArrowRight"){e.preventDefault();arStep(1)}else if(e.key==="Escape"){e.preventDefault();arCloseView()}});
 addEventListener("resize",()=>{if(arIdx>=0)arShow()});
