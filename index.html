@@ -148,20 +148,27 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 #zs .zk{position:absolute;left:0;width:11px;height:11px;margin-top:-5.5px;border-radius:50%;background:#fff;border:1px solid #000}
 /* archive */
 body.arch .app{display:none}
-#arch{position:absolute;inset:86px 0 0;overflow:auto;padding:8px 20px 40px;background:var(--bg)}
-.arhead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding-top:12px;margin-bottom:12px;flex-wrap:wrap}
-.arhead h2{margin:0;font:400 26px/1.2 var(--mono)}.arhead .hint{margin-top:4px}
-.arctl{display:flex;gap:8px;align-items:center}#arRefresh{width:28px;padding:0}
-.seg{display:flex;border:1px solid var(--accent);border-radius:4px;overflow:hidden}
-.seg button{border:0;border-radius:0;height:26px;padding:0 12px;font-weight:700;font-size:12px}
-.seg button+button{border-left:1px solid var(--line)}
-#arGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
-.card{display:flex;flex-direction:column;gap:6px;min-width:0}
-.card .thumb{height:170px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:4px;cursor:pointer;overflow:hidden}
-.card h3{margin:4px 0 0;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.card .meta{margin:0;font-size:11px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cbtns{display:flex;gap:6px}.cbtns button{flex:1}.cbtns .ghost{flex:0 0 auto;color:var(--mute)}
-#arMore{margin:20px auto 0;display:flex}
+#arch{position:absolute;inset:86px 0 0;overflow:auto;padding:20px 20px 40px;background:var(--bg)}
+#arGrid{display:grid;grid-template-columns:repeat(auto-fill,264px);gap:10px}
+.card{width:264px;height:170px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;border:0;padding:0;border-radius:0}
+.card:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+#arMsg:empty{display:none}#arMsg{margin-bottom:10px}#arSentinel{height:1px}
+#arView{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
+.arStage{position:relative;width:min(910px,calc(100vw - 220px))}
+.arPanel{background:#f8f8fd;border-radius:10px;box-shadow:var(--shadow);padding:31px 29px 30px}
+.arBig{aspect-ratio:852/547;max-height:calc(100vh - 260px);width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.arBig canvas{image-rendering:pixelated}
+.arInfo{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-top:26px;color:#000}
+.arInfo h3{margin:0;font:700 20px/26px "Noto Sans KR",sans-serif;overflow-wrap:anywhere}
+.arInfo p{margin:12px 0 0;font:400 16px/18px "Noto Sans KR",sans-serif}
+.arMeta{width:195px;flex:none;margin-top:5px}
+.arMeta>div{border-top:1px solid #000;height:25px;font:400 11px/20px "Noto Sans KR",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arNav{position:absolute;top:50%;width:87px;height:87px;margin-top:-43px}
+#arPrev{right:100%}#arNext{left:100%}
+.arNav:disabled{visibility:hidden}
+.arSide{position:absolute;left:calc(100% + 18px);top:0;display:flex;flex-direction:column;gap:12px}
+.arSq{width:40px;height:40px;background:#fff;border-radius:10px;box-shadow:var(--shadow)}.arSq:hover{background:#fff}
+#arPrev,#arNext{width:87px;height:87px}#arClose,#arLoadB{width:40px;height:40px;background:#fff;border-radius:10px}
 dialog{border:1px solid var(--fg);border-radius:6px;padding:20px;width:min(480px,calc(100vw - 32px));background:var(--panel);color:var(--fg)}
 dialog::backdrop{background:rgba(0,0,0,.35)}
 dialog h3{margin:0 0 12px;font:400 22px/1.2 var(--mono)}
@@ -233,10 +240,17 @@ Type in Stitch</textarea>
 </div></div>
 </main>
 <section id="arch" hidden>
-<div class="arhead"><div><h2 data-i="arch"></h2><p class="hint" data-i="arSub"></p></div>
-<div class="arctl"><div class="seg" id="arFilter"><button data-c="" class="on" data-i="arAll"></button><button data-c="knit" data-i="cKnit"></button><button data-c="cross" data-i="cCross"></button><button data-c="filet" data-i="cFilet"></button></div><button id="arRefresh" data-ti="arRefresh"><span data-ic="reset"></span></button></div></div>
-<p class="hint" id="arMsg"></p><div id="arGrid"></div><button id="arMore" hidden data-i="arMore"></button>
+<p class="hint" id="arMsg"></p><div id="arGrid"></div><div id="arSentinel"></div>
+<div hidden><div id="arFilter"><button data-c="" class="on"></button></div><button id="arRefresh"></button><button id="arMore"></button></div>
 </section>
+<div id="arView" hidden><div class="arStage">
+<button class="ib arNav" id="arPrev" data-ti="arPrev"><svg width="14" height="28" viewBox="0 0 14 28"><path d="M13.8113 27.6225L0 13.8113L13.8113 0V27.6225Z" fill="#1F1F1F"/></svg></button>
+<div class="arPanel"><div class="arBig" id="arBig"></div>
+<div class="arInfo"><div><h3 id="arTitle"></h3><p id="arNick"></p></div><div class="arMeta"><div id="arKind"></div><div id="arSize"></div><div id="arDate"></div></div></div></div>
+<button class="ib arNav" id="arNext" data-ti="arNext"><svg width="14" height="28" viewBox="0 0 14 28"><path d="M0 27.6225V0L13.8113 13.8113L0 27.6225Z" fill="#1F1F1F"/></svg></button>
+<div class="arSide"><button class="ib arSq" id="arClose" data-ti="arClose"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M1.98333 19.8333L0 17.85L7.93333 9.91667L0 1.98333L1.98333 0L9.91667 7.93333L17.85 0L19.8333 1.98333L11.9 9.91667L19.8333 17.85L17.85 19.8333L9.91667 11.9L1.98333 19.8333Z" fill="#1F1F1F"/></svg></button>
+<button class="ib arSq" id="arLoadB" data-ti="arOpen"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 18L4.5 10.5L6.6 8.325L10.5 12.225V0H13.5V12.225L17.4 8.325L19.5 10.5L12 18ZM3 24C2.18 24 1.475 23.705 0.885 23.115C0.295 22.525 0 21.82 0 21V16.5H3V21H21V16.5H24V21C24 21.82 23.705 22.525 23.115 23.115C22.525 23.705 21.82 24 21 24H3Z" fill="#1F1F23"/></svg></button></div>
+</div></div>
 <dialog id="upDlg"><form id="upForm" method="dialog">
 <h3 data-i="up"></h3><div id="upPrev"></div>
 <label data-i="upTitleL" for="upTitle"></label><input type="text" id="upTitle" maxlength="60" autocomplete="off">
@@ -291,8 +305,8 @@ const TX={
 ko:{title:"🧶 뜨개 도안 메이커",arch:"아카이브",arSub:"다른 사람들이 만든 도안을 구경하고, 불러와서 이어 만들 수 있어요.",arAll:"전체",arRefresh:"새로고침",arMore:"더 보기",arOpen:"불러오기",arDel:"삭제",arDelQ:"이 도안을 아카이브에서 삭제할까요?",arAnon:"익명",arLoading:"불러오는 중…",arEmpty:"아직 올라온 도안이 없어요. 첫 도안을 올려 보세요!",arErr:"아카이브에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.",arNoCfg:"아카이브가 아직 연결되지 않았어요. (config.js에 Supabase 주소와 키를 넣어 주세요)",arSending:"올리는 중…",up:"아카이브에 올리기",upTitleL:"제목 (필수)",upNickL:"닉네임 (선택)",upNote:"올린 도안은 누구나 볼 수 있어요. 삭제는 올린 브라우저에서만 할 수 있어요.",upGo:"올리기",cancel:"취소",upNeedTitle:"제목을 입력해 주세요.",upTooBig:"도안이 너무 커서 올릴 수 없어요.",autoSz:"도안 크기 제한 없음 (글자에 맞춰 자동)",cKnit:"대바늘 (메리야스)",cCross:"십자수",cFilet:"코바늘 방안뜨기",craftT:"시뮬레이션 종류",optMin:"최소 도안 크기",optBest:"가장 잘 보이게",optMinT:"글자를 읽을 수 있는 선에서 가장 작은 글자 크기로 줄이고, 여백 2코·2단만 남겨 도안을 최소로 만들어요",optBestT:"글자가 가장 또렷하게 보이는 글자 크기로 맞추고, 여백 2코·2단만 남겨 도안 크기를 정해요",optRun:"최적화 중…",pxNote:k=>` · 서체 픽셀 1개 = ${k}×${k}칸`,optDone:(m,c,r,f)=>`${m==="min"?"최소 도안 크기":"가장 잘 보이게"} · ${c}코 × ${r}단 · 글자 크기 ${f}단`,optEmpty:"먼저 글자를 입력하세요",penColor:"펜 색상",tbox:"텍스트 상자",addBox:"상자 추가",delBox:"상자 삭제",bx:"X 위치 (코)",by:"Y 위치 (단)",bw:"너비 (코)",bh:"높이 (단)",newText:"텍스트",rect:"사각형",ellipse:"원",tri:"삼각형",bs:"선 굵기 (칸)",shapeMode:"도형 모드",fillm:"채움",strokem:"윤곽선",fhint:"내 컴퓨터에 설치된 서체도 쓸 수 있어요. 목록에서 불러오거나 이름을 직접 입력하세요. 설치되지 않은 PC에서는 고딕으로 대체돼요. 영문·픽셀 서체의 한글도 고딕으로 표시돼요.",weight:"굵기 (서체 패밀리)",tilt:"기울기 (Tilt °)",ls:"자간 (%)",lfont:"내 컴퓨터 서체 불러오기",fph:"서체 이름 직접 입력",fok:"설치된 서체 {n}개를 불러왔어요.",fno:"이 브라우저에서는 목록을 불러올 수 없어요. 서체 이름을 직접 입력해 주세요.",fadded:"추가했어요.",fmiss:"설치되어 있지 않은 서체 같아요. 대체 서체로 표시돼요.",hUndo:"이전으로 되돌리기",hRedo:"이후로 복귀",ph:"클릭해서 문구를 입력하세요",act:"작업",viewp:"보기",bef:"도안화 전",aft:"도안화 후",fit:"맞춤",para:"단락",tx:"문구",sel:"글자 선택",s1:"도안 제작",s2:"직접 그리기",s3:"내보내기",text:"문구 입력 (줄바꿈 가능)",hint:"클릭해 입력 · 드래그로 글자 선택",char:"글자 서식",font:"서체",bold:"굵게",fs:"글자 크기 (단 기준)",sx:"장평 (가로 비율 %)",lh:"행간",selAll:"전체 선택",fmtreset:"서식 초기화",align:"정렬",l:"왼쪽",c:"가운데",r:"오른쪽",j:"양끝",size:"도안 크기",cols:"가로 코 수",rows:"세로 단 수",gauge:"게이지 (10cm 기준)",gst:"코 수",grw:"단 수",color:"색상",cA:"글자색",cB:"바탕색",vText:"글자 (도안화 전)",chart:"도안",sim:"시뮬레이션",zoom:"확대",ghost:"원본 글자 겹쳐 보기",next2:"다음: 직접 그리기",next3:"다음: 내보내기",back:"이전",h2:"펜은 드래그해서 칠하고, 도형은 끌어서 크기를 정해요 (Shift: 정사각형/정원). 바탕색으로 칠하면 지울 수 있어요.",tools:"도구",pen:"펜",erase:"지우개",flip:"반전",undo:"되돌리기",clr:"그림 수정 초기화",h3:"완성된 도안을 PDF로 저장해요.",simPage:"시뮬레이션 미리보기 페이지 포함",pdf:"도안 PDF 저장",inf:(w,h,a,b)=>`완성 크기 약 ${w} × ${h} cm · ${b}코 중 ${a}코 무늬`,cn:"코",rn:"단",sum:(s,w,h)=>`${s.cols}코 × ${s.rows}단 · 게이지 ${s.gst}코 × ${s.grw}단 / 10cm · 약 ${w} × ${h} cm`},
 en:{title:"🧶 Knit Chart Maker",arch:"Archive",arSub:"Browse charts other people made, and load one to keep working on it.",arAll:"All",arRefresh:"Refresh",arMore:"Load more",arOpen:"Open",arDel:"Delete",arDelQ:"Delete this chart from the archive?",arAnon:"Anonymous",arLoading:"Loading…",arEmpty:"No charts yet. Upload the first one!",arErr:"Couldn't reach the archive. Please try again in a moment.",arNoCfg:"The archive isn't connected yet. (Put the Supabase URL and key in config.js)",arSending:"Uploading…",up:"Upload to archive",upTitleL:"Title (required)",upNickL:"Nickname (optional)",upNote:"Uploaded charts are public. You can delete one only from the browser that uploaded it.",upGo:"Upload",cancel:"Cancel",upNeedTitle:"Please enter a title.",upTooBig:"This chart is too large to upload.",autoSz:"No size limit (fit the chart to the text)",cKnit:"Knitting (stockinette)",cCross:"Cross stitch",cFilet:"Filet crochet",craftT:"Simulation type",optMin:"Smallest chart",optBest:"Clearest text",optMinT:"Shrinks the font to the smallest size that is still readable and trims the chart to the text with a 2-stitch/2-row margin",optBestT:"Sets the font to the size where the text reads most clearly and trims the chart to the text with a 2-stitch/2-row margin",optRun:"Optimizing…",pxNote:k=>` · 1 font pixel = ${k}×${k} cells`,optDone:(m,c,r,f)=>`${m==="min"?"Smallest chart":"Clearest text"} · ${c} st × ${r} rows · font size ${f} rows`,optEmpty:"Type some text first",penColor:"Pen color",tbox:"Text box",addBox:"Add box",delBox:"Delete box",bx:"X position (st)",by:"Y position (rows)",bw:"Width (st)",bh:"Height (rows)",newText:"Text",rect:"Rectangle",ellipse:"Circle",tri:"Triangle",bs:"Line width (cells)",shapeMode:"Shape mode",fillm:"Fill",strokem:"Outline",fhint:"You can also use fonts installed on your computer: load the list or type a name. On PCs without the font, the sans font is used. Hangul in Latin and pixel fonts also uses the sans font.",weight:"Weight (font family)",tilt:"Tilt (°)",ls:"Letter spacing (%)",lfont:"Load my computer's fonts",fph:"Type a font name",fok:"Loaded {n} installed fonts.",fno:"This browser can't list fonts. Please type the font name instead.",fadded:"Added.",fmiss:"That font doesn't seem to be installed; a fallback is shown.",hUndo:"Undo",hRedo:"Redo",ph:"Click to type your text",act:"Actions",viewp:"View",bef:"Before (text)",aft:"After (chart)",fit:"Fit",para:"Paragraph",tx:"Text",sel:"Select text",s1:"Create chart",s2:"Draw by hand",s3:"Export",text:"Your text (line breaks OK)",hint:"Click to type · drag to select",char:"Character",font:"Typeface",bold:"Bold",fs:"Font size (in rows)",sx:"Width scale (%)",lh:"Line height",selAll:"Select all",fmtreset:"Reset style",align:"Alignment",l:"Left",c:"Center",r:"Right",j:"Justify",size:"Chart size",cols:"Stitches (width)",rows:"Rows (height)",gauge:"Gauge (per 10 cm)",gst:"Stitches",grw:"Rows",color:"Colors",cA:"Text color",cB:"Background",vText:"Text (before)",chart:"Chart",sim:"Simulation",zoom:"Zoom",ghost:"Overlay original text",next2:"Next: Draw by hand",next3:"Next: Export",back:"Back",h2:"Drag to paint with the pen; drag out a shape to size it (Shift: square/circle). Paint with the background color to erase.",tools:"Tools",pen:"Pen",erase:"Eraser",flip:"Flip",undo:"Undo",clr:"Clear hand edits",h3:"Save your finished chart as a PDF.",simPage:"Include simulation preview page",pdf:"Save chart PDF",inf:(w,h,a,b)=>`Finished size about ${w} × ${h} cm · ${a} of ${b} stitches in pattern`,cn:"st",rn:"row",sum:(s,w,h)=>`${s.cols} st × ${s.rows} rows · gauge ${s.gst} st × ${s.grw} rows / 10 cm · about ${w} × ${h} cm`}
 };
-Object.assign(TX.ko,{optMin:"최소 크기",optBest:"글자 최적화",chart:"도안",sim:"시뮬레이션",cKnit:"대바늘(메리야스 뜨기)",cCross:"십자수",cFilet:"코바늘(방안뜨기)",sizeL:"사이즈",gaugeL:"게이지",autoL:"사이즈 지정",saveL:"저장",upL:"업로드",ls:"글자 간격",sx:"글자 폭",tilt:"기울기",bs:"펜 굵기",pickC:"색상 선택",lh:"행간",pen:"그리기",zoom:"확대",cn:"코",rn:"단"});
-Object.assign(TX.en,{optMin:"Min size",optBest:"Best legibility",chart:"Chart",sim:"Simulation",cKnit:"Knitting (stockinette)",cCross:"Cross stitch",cFilet:"Filet crochet",sizeL:"Size",gaugeL:"Gauge",autoL:"Set size",saveL:"Save",upL:"Upload",ls:"Letter spacing",sx:"Width",tilt:"Tilt",bs:"Pen size",pickC:"Color",lh:"Line spacing",pen:"Draw",zoom:"Zoom",cn:"st",rn:"rows"});
+Object.assign(TX.ko,{arPrev:"이전",arNext:"다음",arClose:"닫기",optMin:"최소 크기",optBest:"글자 최적화",chart:"도안",sim:"시뮬레이션",cKnit:"대바늘(메리야스 뜨기)",cCross:"십자수",cFilet:"코바늘(방안뜨기)",sizeL:"사이즈",gaugeL:"게이지",autoL:"사이즈 지정",saveL:"저장",upL:"업로드",ls:"글자 간격",sx:"글자 폭",tilt:"기울기",bs:"펜 굵기",pickC:"색상 선택",lh:"행간",pen:"그리기",zoom:"확대",cn:"코",rn:"단"});
+Object.assign(TX.en,{arPrev:"Previous",arNext:"Next",arClose:"Close",optMin:"Min size",optBest:"Best legibility",chart:"Chart",sim:"Simulation",cKnit:"Knitting (stockinette)",cCross:"Cross stitch",cFilet:"Filet crochet",sizeL:"Size",gaugeL:"Gauge",autoL:"Set size",saveL:"Save",upL:"Upload",ls:"Letter spacing",sx:"Width",tilt:"Tilt",bs:"Pen size",pickC:"Color",lh:"Line spacing",pen:"Draw",zoom:"Zoom",cn:"st",rn:"rows"});
 const SL=[["fs",3,200,1,16],["sx",40,180,1,100],["tilt",-30,30,1,0],["ls",-20,100,1,0],["lh",.8,2.5,.05,1.3],["cols",5,400,1,122],["rows",5,500,1,46],["gst",5,60,.5,22],["grw",5,80,.5,30],["bs",1,20,1,1]];
 SL.forEach(([id,mn,mx,st,v])=>{const el=document.querySelector(`[data-sl=${id}]`),R=`<input type="range" id="${id}R" min="${mn}" max="${mx}" step="${st}" value="${v}">`,N=`<input type="number" id="${id}" min="${mn}" max="${mx}" step="${st}" value="${v}">`;
 el.classList.add("pair");el.innerHTML=el.dataset.m==="pop"?`<div class="pl"><label for="${id}" data-i="${id}"></label>${N}</div>${R}`:R+N+(el.dataset.u?`<span class="u" data-i="${el.dataset.u}"></span>`:"")+(id==="fs"?`<button class="ib" id="fsB" type="button">${fsvg("chev")}</button>`:"")});
@@ -760,7 +774,7 @@ if(num("gst",0)===old[0]&&num("grw",0)===old[1]){setVal("gst",nw[0]);setVal("grw
 $("modeR").onclick=e=>{const b=e.target.closest("button");if(!b)return;view[1]=b.dataset.v;applyView();if(fit)fitZoom();render()};
 $("pdfbtn").onclick=()=>{$("saveMenu").hidden=true;savePDF()};$("jpgbtn").onclick=()=>{$("saveMenu").hidden=true;saveJPG()};
 /* ---- archive (Supabase REST, no login) ---- */
-const AR={cfg:window.TIS_CONFIG||{},page:0,size:24,craft:"",busy:false,items:[]};
+const AR={cfg:window.TIS_CONFIG||{},page:0,size:24,craft:"",busy:false,more:false,items:[]};
 const arOK=()=>!!(AR.cfg.supabaseUrl&&AR.cfg.supabaseAnonKey);
 const arHead=()=>{const k=AR.cfg.supabaseAnonKey,h={apikey:k,"Content-Type":"application/json"};if(/^eyJ/.test(k))h.Authorization="Bearer "+k;return h};
 const arUrl=p=>AR.cfg.supabaseUrl.replace(/\/+$/,"")+"/rest/v1/"+p;
@@ -791,26 +805,41 @@ const arCraftName=k=>TX[lang][k==="cross"?"cCross":k==="filet"?"cFilet":"cKnit"]
 function showArchive(){closePops();if(drawMode)setDraw(false);document.body.classList.add("arch");$("arch").hidden=false;[1,2,3].forEach(i=>$("st"+i).classList.remove("on"));$("st4").classList.add("on");
  if(!AR.items.length)arLoad(true)}
 async function arLoad(reset){const t=TX[lang],grid=$("arGrid"),msg=$("arMsg");
- if(!arOK()){msg.textContent=t.arNoCfg;$("arMore").hidden=true;return}
- if(AR.busy)return;AR.busy=true;if(reset){AR.page=0;AR.items=[];grid.textContent=""}
- msg.textContent=t.arLoading;
+ if(!arOK()){msg.textContent=t.arNoCfg;return}
+ if(AR.busy)return;AR.busy=true;if(reset){AR.page=0;AR.items=[];AR.more=false;grid.textContent=""}
+ if(!AR.items.length)msg.textContent=t.arLoading;
  try{let q="patterns?select=id,created_at,title,nickname,craft,cols,rows,data&order=created_at.desc&limit="+(AR.size+1)+"&offset="+AR.page*AR.size;
   if(AR.craft)q+="&craft=eq."+encodeURIComponent(AR.craft);
   const r=await fetch(arUrl(q),{headers:arHead()});if(!r.ok)throw new Error(r.status);const rows=await r.json();
-  const more=rows.length>AR.size;rows.slice(0,AR.size).forEach(it=>{AR.items.push(it);grid.appendChild(arCard(it))});AR.page++;
-  $("arMore").hidden=!more;msg.textContent=AR.items.length?"":t.arEmpty}
+  AR.more=rows.length>AR.size;rows.slice(0,AR.size).forEach(it=>{const k=AR.items.length;AR.items.push(it);grid.appendChild(arCard(it,k))});AR.page++;
+  msg.textContent=AR.items.length?"":t.arEmpty}
  catch(e){msg.textContent=t.arErr}
- AR.busy=false}
-function arCard(it){const t=TX[lang],d=it.data||{},el=document.createElement("article");el.className="card";
- const fig=document.createElement("div");fig.className="thumb";fig.style.background=/^#[0-9a-f]{6}$/i.test(d.b||"")?d.b:"#fff";
- try{fig.appendChild(thumb({...d,cols:it.cols,rows:it.rows},236,150))}catch(e){}
- const h=document.createElement("h3");h.textContent=it.title||"";
- const m=document.createElement("p");m.className="meta";const dt=new Date(it.created_at);
- m.textContent=[it.nickname||t.arAnon,arCraftName(it.craft),it.cols+"×"+it.rows,isNaN(dt)?"":dt.toLocaleDateString(lang==="ko"?"ko-KR":"en-US")].join(" · ");
- const row=document.createElement("div");row.className="cbtns";
- const open=document.createElement("button");open.textContent=t.arOpen;open.onclick=()=>loadDesign({...d,cols:it.cols,rows:it.rows,craft:it.craft});row.appendChild(open);
- const tok=arMine()[it.id];if(tok){const del=document.createElement("button");del.textContent=t.arDel;del.className="ghost";del.onclick=()=>arDelete(it.id,tok,el);row.appendChild(del)}
- el.append(fig,h,m,row);el.querySelector(".thumb").onclick=open.onclick;return el}
+ AR.busy=false;arNavState()}
+const arDesign=it=>({...(it.data||{}),cols:it.cols,rows:it.rows,craft:it.craft});
+const arBg=d=>/^#[0-9a-f]{6}$/i.test(d.b||"")?d.b:"#fff";
+function arCard(it,k){const d=arDesign(it),el=document.createElement("button");el.className="card";el.title=it.title||"";el.style.background=arBg(d);
+ try{el.appendChild(thumb(d,248,156))}catch(e){}
+ el.onclick=()=>arOpenView(k);return el}
+/* big view: one design at a time, arrows / keyboard to move, load into the editor */
+let arIdx=-1;
+function arOpenView(k){arIdx=k;$("arView").hidden=false;arShow()}
+function arCloseView(){$("arView").hidden=true;arIdx=-1}
+function arShow(){const it=AR.items[arIdx];if(!it)return;const t=TX[lang],d=arDesign(it),big=$("arBig"),dt=new Date(it.created_at);
+ big.textContent="";big.style.background=arBg(d);const r=big.getBoundingClientRect();try{big.appendChild(thumb(d,Math.max(50,r.width-60),Math.max(50,r.height-60)))}catch(e){}
+ $("arTitle").textContent=it.title||"";$("arNick").textContent=it.nickname||t.arAnon;
+ $("arKind").textContent=arCraftName(it.craft);{const sp=lang==="ko"?"":" ";$("arSize").textContent=it.cols+sp+t.cn+" × "+it.rows+sp+t.rn}$("arDate").textContent=isNaN(dt)?"":dt.toLocaleDateString(lang==="ko"?"ko-KR":"en-US");
+ arNavState()}
+function arNavState(){if(arIdx<0)return;$("arPrev").disabled=arIdx<=0;$("arNext").disabled=arIdx>=AR.items.length-1&&!AR.more}
+async function arStep(dir){if(arIdx<0)return;let k=arIdx+dir;if(k<0)return;
+ if(k>=AR.items.length){if(!AR.more)return;await arLoad(false);if(k>=AR.items.length)return}
+ arIdx=k;arShow()}
+$("arPrev").onclick=()=>arStep(-1);$("arNext").onclick=()=>arStep(1);$("arClose").onclick=arCloseView;
+$("arLoadB").onclick=()=>{const it=AR.items[arIdx];if(!it)return;arCloseView();loadDesign(arDesign(it))};
+$("arView").addEventListener("click",e=>{if(e.target===$("arView"))arCloseView()});
+document.addEventListener("keydown",e=>{if($("arView").hidden)return;if(e.key==="ArrowLeft"){e.preventDefault();arStep(-1)}else if(e.key==="ArrowRight"){e.preventDefault();arStep(1)}else if(e.key==="Escape"){e.preventDefault();arCloseView()}});
+addEventListener("resize",()=>{if(arIdx>=0)arShow()});
+/* load more as the grid scrolls */
+new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)&&AR.more&&!AR.busy&&!$("arch").hidden)arLoad(false)},{root:$("arch"),rootMargin:"300px"}).observe($("arSentinel"));
 async function arDelete(id,tok,el){const t=TX[lang];if(!confirm(t.arDelQ))return;
  try{const r=await fetch(arUrl("rpc/delete_pattern"),{method:"POST",headers:arHead(),body:JSON.stringify({p_id:id,p_token:tok})});if(!r.ok)throw 0;
   const ok=await r.json();if(ok===false)throw 0;const m=arMine();delete m[id];arSaveMine(m);el.remove();AR.items=AR.items.filter(x=>x.id!==id)}catch(e){alert(t.arErr)}}
