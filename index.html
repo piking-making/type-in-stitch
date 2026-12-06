@@ -168,7 +168,7 @@ body.arch .app{display:none}
 .arNav:disabled{visibility:hidden}
 .arSide{position:absolute;left:calc(100% + 18px);top:0;display:flex;flex-direction:column;gap:12px}
 .arSq{width:40px;height:40px;background:#fff;border-radius:10px;box-shadow:var(--shadow)}.arSq:hover{background:#fff}
-#arPrev,#arNext{width:87px;height:87px}#arClose,#arLoadB{width:40px;height:40px;background:#fff;border-radius:10px}
+#arPrev,#arNext{width:87px;height:87px}#arClose,#arLoadB,#arDelB{width:40px;height:40px;background:#fff;border-radius:10px}
 dialog{border:1px solid var(--fg);border-radius:6px;padding:20px;width:min(480px,calc(100vw - 32px));background:var(--panel);color:var(--fg)}
 dialog::backdrop{background:rgba(0,0,0,.35)}
 dialog h3{margin:0 0 12px;font:400 22px/1.2 var(--mono)}
@@ -249,7 +249,8 @@ Type in Stitch</textarea>
 <div class="arInfo"><div><h3 id="arTitle"></h3><p id="arNick"></p></div><div class="arMeta"><div id="arKind"></div><div id="arSize"></div><div id="arDate"></div></div></div></div>
 <button class="ib arNav" id="arNext" data-ti="arNext"><svg width="14" height="28" viewBox="0 0 14 28"><path d="M0 27.6225V0L13.8113 13.8113L0 27.6225Z" fill="#1F1F1F"/></svg></button>
 <div class="arSide"><button class="ib arSq" id="arClose" data-ti="arClose"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M1.98333 19.8333L0 17.85L7.93333 9.91667L0 1.98333L1.98333 0L9.91667 7.93333L17.85 0L19.8333 1.98333L11.9 9.91667L19.8333 17.85L17.85 19.8333L9.91667 11.9L1.98333 19.8333Z" fill="#1F1F1F"/></svg></button>
-<button class="ib arSq" id="arLoadB" data-ti="arOpen"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 18L4.5 10.5L6.6 8.325L10.5 12.225V0H13.5V12.225L17.4 8.325L19.5 10.5L12 18ZM3 24C2.18 24 1.475 23.705 0.885 23.115C0.295 22.525 0 21.82 0 21V16.5H3V21H21V16.5H24V21C24 21.82 23.705 22.525 23.115 23.115C22.525 23.705 21.82 24 21 24H3Z" fill="#1F1F23"/></svg></button></div>
+<button class="ib arSq" id="arLoadB" data-ti="arOpen"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 18L4.5 10.5L6.6 8.325L10.5 12.225V0H13.5V12.225L17.4 8.325L19.5 10.5L12 18ZM3 24C2.18 24 1.475 23.705 0.885 23.115C0.295 22.525 0 21.82 0 21V16.5H3V21H21V16.5H24V21C24 21.82 23.705 22.525 23.115 23.115C22.525 23.705 21.82 24 21 24H3Z" fill="#1F1F23"/></svg></button>
+<button class="ib arSq" id="arDelB" data-ti="arDel" hidden><svg width="24" height="24" viewBox="0 0 24 24"><path d="M7,21q-0.82,0-1.41-0.59T5,19V6H4V4H9V3h6V4h5V6H19V19q0,0.82-0.59,1.41T17,21H7ZM17,6H7V19H17V6ZM9,17h2V8H9v9Zm4,0h2V8H13v9ZM7,6V19V6Z" fill="#1f1f1f"/></svg></button></div>
 </div></div>
 <dialog id="upDlg"><form id="upForm" method="dialog">
 <h3 data-i="up"></h3><div id="upPrev"></div>
@@ -834,11 +835,17 @@ function arShow(){const it=AR.items[arIdx];if(!it)return;const t=TX[lang],d=arDe
  big.textContent="";big.style.background=arBg(d);const r=big.getBoundingClientRect();try{big.appendChild(simThumb(d,Math.max(50,r.width),Math.max(50,r.height),30))}catch(e){try{big.appendChild(thumb(d,Math.max(50,r.width-60),Math.max(50,r.height-60)))}catch(e2){}}
  $("arTitle").textContent=it.title||"";$("arNick").textContent=it.nickname||t.arAnon;
  $("arKind").textContent=arCraftName(it.craft);{const sp=lang==="ko"?"":" ";$("arSize").textContent=it.cols+sp+t.cn+" × "+it.rows+sp+t.rn}$("arDate").textContent=isNaN(dt)?"":dt.toLocaleDateString(lang==="ko"?"ko-KR":"en-US");
- arNavState()}
+ $("arDelB").hidden=!arMine()[it.id];arNavState()}
 function arNavState(){if(arIdx<0)return;$("arPrev").disabled=arIdx<=0;$("arNext").disabled=arIdx>=AR.items.length-1&&!AR.more}
 async function arStep(dir){if(arIdx<0)return;let k=arIdx+dir;if(k<0)return;
  if(k>=AR.items.length){if(!AR.more)return;await arLoad(false);if(k>=AR.items.length)return}
  arIdx=k;arShow()}
+async function arDeleteCur(){const it=AR.items[arIdx],t=TX[lang];if(!it)return;const tok=arMine()[it.id];if(!tok||!confirm(t.arDelQ))return;
+ try{const r=await fetch(arUrl("rpc/delete_pattern"),{method:"POST",headers:arHead(),body:JSON.stringify({p_id:it.id,p_token:tok})});if(!r.ok)throw 0;
+  const ok=await r.json();if(ok===false)throw 0;const m=arMine();delete m[it.id];arSaveMine(m)}catch(e){alert(t.arErr);return}
+ AR.items.splice(arIdx,1);const grid=$("arGrid");grid.textContent="";AR.items.forEach((x,k)=>grid.appendChild(arCard(x,k)));$("arMsg").textContent=AR.items.length?"":t.arEmpty;
+ if(!AR.items.length)arCloseView();else{arIdx=Math.min(arIdx,AR.items.length-1);arShow()}}
+$("arDelB").onclick=arDeleteCur;
 $("arPrev").onclick=()=>arStep(-1);$("arNext").onclick=()=>arStep(1);$("arClose").onclick=arCloseView;
 $("arLoadB").onclick=()=>{const it=AR.items[arIdx];if(!it)return;arCloseView();loadDesign(arDesign(it))};
 $("arView").addEventListener("click",e=>{if(e.target===$("arView"))arCloseView()});
