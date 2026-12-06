@@ -733,7 +733,10 @@ setInterval(()=>{caretOn=!caretOn;if(!drawMode&&document.activeElement===txtEl&&
 let sd=null,bd=null;
 const TC=[cvL,cvR],onT=(v,f)=>TC.forEach(c=>c.addEventListener(v,f));
 onT("mousedown",e=>{if(!drawMode)e.preventDefault()});
-onT("pointerdown",e=>{if(drawMode||!tcv)return;const p=toCanvas(e),z0=zoneAt(p);if(!z0)return;
+/* touch: a single tap never opens the keyboard; a double tap does */
+const coarse=matchMedia("(pointer:coarse)").matches;let tapT=0,tapX=0,tapY=0,touchDblT=0;
+onT("pointerdown",e=>{if(drawMode||!tcv)return;
+if(e.pointerType==="touch"&&document.activeElement!==txtEl){const now=Date.now(),dbl=now-tapT<350&&Math.hypot(e.clientX-tapX,e.clientY-tapY)<30;tapT=dbl?0:now;tapX=e.clientX;tapY=e.clientY;if(!dbl)return;touchDblT=now}const p=toCanvas(e),z0=zoneAt(p);if(!z0)return;
 if(z0.box.id!==cur)activate(z0.box.id);
 e.currentTarget.setPointerCapture(e.pointerId);
 if(z0.type==="text"){const pos=posFromPoint(B(),p);txtEl.focus({preventScroll:true});setSel(pos,pos);sd=pos;updPanel()}
@@ -751,7 +754,7 @@ b.x=x;b.y=y;b.w=w;b.h=h;b.full=false;updBoxPanel();render();build();return}
 const z0=zoneAt(p);e.currentTarget.style.cursor=!z0?"default":z0.type==="resize"?CUR[z0.h]:z0.type==="move"?"move":"text"});
 function endDrag(){if(bd&&bd.moved)pushHist();bd=null;sd=null}
 ["pointerup","pointercancel"].forEach(v=>onT(v,endDrag));
-onT("dblclick",e=>{if(drawMode||!tcv)return;const p=toCanvas(e),z0=zoneAt(p);if(!z0||z0.type!=="text")return;const T=B().text;let a=posFromPoint(B(),p),b=a;
+onT("dblclick",e=>{if(drawMode||!tcv||Date.now()-touchDblT<600)return;const p=toCanvas(e),z0=zoneAt(p);if(!z0||z0.type!=="text")return;const T=B().text;let a=posFromPoint(B(),p),b=a;
 while(a>0&&/\S/.test(T[a-1]))a--;while(b<T.length&&/\S/.test(T[b]))b++;txtEl.setSelectionRange(a,b);setSel(a,b);updPanel()});
 /* ---- right canvas: pen + shapes (step 2) ---- */
 function cellAt(e){const s=S(),g=dims(+$("zoom").value,s),r0=cvRect(cvR);return[Math.floor((e.clientX-r0.left-g.L)/g.z),Math.floor((e.clientY-r0.top-g.T)/g.ch)]}
@@ -770,7 +773,7 @@ if(full)render();else renderCells(x0,y0,x1,y1)}
 let pinch=null;
 $("pcR").addEventListener("touchstart",e=>{if(e.touches.length!==2)return;const[a,b]=e.touches;
  if(drag){drag=null;if(undo.length){dr=undo.pop();syncOc(S());updInfo()}}
- pinch={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1,z:+$("zoom").value};e.preventDefault()},{passive:false});
+ txtEl.blur();pinch={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1,z:+$("zoom").value};e.preventDefault()},{passive:false});
 $("pcR").addEventListener("touchmove",e=>{if(!pinch||e.touches.length!==2)return;e.preventDefault();const[a,b]=e.touches,d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
  $("zoom").value=clamp(pinch.z*d/pinch.d,2,40);fit=false;fitWas=false;pin=null;paintZ();render()},{passive:false});
 $("pcR").addEventListener("touchend",e=>{if(pinch&&e.touches.length<2)pinch=null});
@@ -792,7 +795,7 @@ const sc=$("swC");sc.style.background=sc.dataset.set?$("penc").value:"";sc.first
 $("autoI").innerHTML=fsvg(autoSize?"box":"check")}
 $("sw1").onclick=()=>{penK="a";syncTb()};$("sw2").onclick=()=>{penK="b";syncTb()};
 $("penc").addEventListener("input",()=>{penK="c";$("swC").dataset.set=1;syncTb()});
-function setDraw(v){if(v===drawMode)return;drawMode=v;if(v){fitWas=fit;fit=false}else{fit=fitWas;pin=null;if(fit)fitZoom()}$("drawPop").hidden=!v;$("pcR").classList.toggle("edit",v);$("pcR").classList.toggle("txt",!v);if(v)txtEl.blur();else txtEl.focus({preventScroll:true});updHist();render()}
+function setDraw(v){if(v===drawMode)return;drawMode=v;if(v){fitWas=fit;fit=false}else{fit=fitWas;pin=null;if(fit)fitZoom()}$("drawPop").hidden=!v;$("pcR").classList.toggle("edit",v);$("pcR").classList.toggle("txt",!v);if(v)txtEl.blur();else if(!coarse)txtEl.focus({preventScroll:true});updHist();render()}
 $("penB").onclick=()=>{closePops();setDraw(!drawMode)};
 ["colA","colB"].forEach(i=>$(i).addEventListener("input",syncTb));
 function syncMode(){applyView()}
@@ -985,7 +988,7 @@ function updNav(){const t=TX[lang];$("hb").hidden=step===1;$("hnl").textContent=
 function goStep(){step=1;document.body.classList.remove("arch");$("arch").hidden=true;$("st4").classList.remove("on");$("st1").classList.add("on");
 $("pcR").classList.toggle("txt",!drawMode);$("pcR").classList.toggle("edit",drawMode);
 syncTb();syncMode();updInfo();if(fit)fitZoom();paintZ();render();
-if(!drawMode)$("txt").focus({preventScroll:true})}
+if(!drawMode&&!coarse)$("txt").focus({preventScroll:true})}
 $("st1").onclick=()=>goStep(1);
 /* vertical zoom slider (log scale, larger = up) */
 const ZA=2,ZB=40,zP=v=>Math.log(v/ZA)/Math.log(ZB/ZA);
