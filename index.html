@@ -157,7 +157,7 @@ body.arch .app{display:none}
 .arStage{position:relative;width:min(910px,calc(100vw - 220px))}
 .arPanel{background:#f8f8fd;border-radius:10px;box-shadow:var(--shadow);padding:31px 29px 30px}
 .arBig{aspect-ratio:852/547;max-height:calc(100vh - 260px);width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.arBig canvas{image-rendering:pixelated}
+.arBig canvas{display:block}
 .arInfo{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-top:26px;color:#000}
 .arInfo h3{margin:0;font:700 20px/26px "Noto Sans KR",sans-serif;overflow-wrap:anywhere}
 .arInfo p{margin:12px 0 0;font:400 16px/18px "Noto Sans KR",sans-serif}
@@ -598,7 +598,7 @@ for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++)ctx.drawImage(bt.c,Math.round((L+i*b
 simDraw(ctx,s,g,z,dpr,{x0:Math.max(E.x0,L-z),y0:Math.max(E.y0,T-ch),x1:Math.min(E.x1,L+(s.cols+1)*z),y1:Math.min(E.y1,T+(s.rows+1)*ch)})}
 function simDraw(ctx,s,g,z,dpr,E){const{ch,L,T}=g;E=E||{x0:L,y0:T,x1:L+s.cols*z,y1:T+s.rows*ch};
 const q0=Math.floor((E.x0-L)/z)-1,q1=Math.ceil((E.x1-L)/z)+1,r0=Math.floor((E.y0-T)/ch)-1,r1=Math.ceil((E.y1-T)/ch)+1;
-const col=(r,q)=>r>=0&&q>=0&&r<s.rows&&q<s.cols?cellHex(r*s.cols+q,s):s.b,hs=(r,q)=>((((q%BGP)+BGP)%BGP*73856093)^(((r%BGP)+BGP)%BGP*19349663))>>>0;
+const col=(r,q)=>r>=0&&q>=0&&r<s.rows&&q<s.cols?(s.cellAt?s.cellAt(r*s.cols+q):cellHex(r*s.cols+q,s)):s.b,hs=(r,q)=>((((q%BGP)+BGP)%BGP*73856093)^(((r%BGP)+BGP)%BGP*19349663))>>>0;
 ctx.save();ctx.beginPath();ctx.rect(E.x0,E.y0,E.x1-E.x0,E.y1-E.y0);ctx.clip();
 const tm={};
 if(craft==="filet")filetDraw(ctx,s,g,z,dpr,r0,r1,q0,q1,col);
@@ -801,6 +801,10 @@ function thumb(d,maxW,maxH){const c=document.createElement("canvas");const ar=(d
  const W=Math.max(1,Math.round(d.cols*cw)),H=Math.max(1,Math.round(d.rows*ch)),dpr=Math.min(2,window.devicePixelRatio||1);c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);c.style.width=W+"px";c.style.height=H+"px";
  const x=c.getContext("2d");x.scale(dpr,dpr);let cells;try{cells=unpackCells(d.cells,d.cols*d.rows)}catch(e){return c}
  for(let r=0;r<d.rows;r++)for(let q=0;q<d.cols;q++){x.fillStyle=cells[r*d.cols+q]||d.b;x.fillRect(q*cw,r*ch,cw+.6,ch+.6)}return c}
+function simThumb(d,W,H,pad){const c=document.createElement("canvas"),dpr=Math.min(2,window.devicePixelRatio||1);W=Math.round(W);H=Math.round(H);c.width=W*dpr;c.height=H*dpr;c.style.width=W+"px";c.style.height=H+"px";
+ const cells=unpackCells(d.cells,d.cols*d.rows),gst=d.gst||22,grw=d.grw||30,ar=gst/grw,z=Math.max(.5,Math.min((W-2*pad)/d.cols,(H-2*pad)/(d.rows*ar))),ch=z*ar,
+  s={cols:d.cols,rows:d.rows,gst,grw,a:d.a||"#000000",b:d.b||"#ffffff",cellAt:i=>cells[i]||d.b},g={z,ch,L:(W-d.cols*z)/2,T:(H-d.rows*ch)/2},x=c.getContext("2d"),old=craft;
+ x.scale(dpr,dpr);craft=CRAFT_GAUGE[d.craft]?d.craft:"knit";try{simDrawBleed(x,s,g,z,dpr,{x0:0,y0:0,x1:W,y1:H})}finally{craft=old}return c}
 const arCraftName=k=>TX[lang][k==="cross"?"cCross":k==="filet"?"cFilet":"cKnit"];
 function showArchive(){closePops();if(drawMode)setDraw(false);document.body.classList.add("arch");$("arch").hidden=false;[1,2,3].forEach(i=>$("st"+i).classList.remove("on"));$("st4").classList.add("on");
  if(!AR.items.length)arLoad(true)}
@@ -818,14 +822,16 @@ async function arLoad(reset){const t=TX[lang],grid=$("arGrid"),msg=$("arMsg");
 const arDesign=it=>({...(it.data||{}),cols:it.cols,rows:it.rows,craft:it.craft});
 const arBg=d=>/^#[0-9a-f]{6}$/i.test(d.b||"")?d.b:"#fff";
 function arCard(it,k){const d=arDesign(it),el=document.createElement("button");el.className="card";el.title=it.title||"";el.style.background=arBg(d);
- try{el.appendChild(thumb(d,248,156))}catch(e){}
- el.onclick=()=>arOpenView(k);return el}
+ arQueue(()=>{try{el.appendChild(simThumb(d,264,170,8))}catch(e){try{el.appendChild(thumb(d,248,156))}catch(e2){}}});
+ el.onclick=()=>{el.blur();arOpenView(k)};return el}
 /* big view: one design at a time, arrows / keyboard to move, load into the editor */
+const arQ=[];let arQBusy=false;
+function arQueue(f){arQ.push(f);if(!arQBusy){arQBusy=true;const run=()=>{const t=performance.now();while(arQ.length&&performance.now()-t<24)arQ.shift()();if(arQ.length)setTimeout(run,0);else arQBusy=false};setTimeout(run,0)}}
 let arIdx=-1;
 function arOpenView(k){arIdx=k;$("arView").hidden=false;arShow()}
 function arCloseView(){$("arView").hidden=true;arIdx=-1}
 function arShow(){const it=AR.items[arIdx];if(!it)return;const t=TX[lang],d=arDesign(it),big=$("arBig"),dt=new Date(it.created_at);
- big.textContent="";big.style.background=arBg(d);const r=big.getBoundingClientRect();try{big.appendChild(thumb(d,Math.max(50,r.width-60),Math.max(50,r.height-60)))}catch(e){}
+ big.textContent="";big.style.background=arBg(d);const r=big.getBoundingClientRect();try{big.appendChild(simThumb(d,Math.max(50,r.width),Math.max(50,r.height),30))}catch(e){try{big.appendChild(thumb(d,Math.max(50,r.width-60),Math.max(50,r.height-60)))}catch(e2){}}
  $("arTitle").textContent=it.title||"";$("arNick").textContent=it.nickname||t.arAnon;
  $("arKind").textContent=arCraftName(it.craft);{const sp=lang==="ko"?"":" ";$("arSize").textContent=it.cols+sp+t.cn+" × "+it.rows+sp+t.rn}$("arDate").textContent=isNaN(dt)?"":dt.toLocaleDateString(lang==="ko"?"ko-KR":"en-US");
  arNavState()}
