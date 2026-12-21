@@ -158,8 +158,9 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 /* archive */
 body.arch .app{display:none}
 #arch{position:absolute;inset:86px 0 0;overflow:auto;padding:20px 20px 40px;background:var(--bg)}
-#arGrid{display:grid;grid-template-columns:repeat(auto-fill,264px);gap:10px}
-.card{width:264px;height:170px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;border:0;padding:0;border-radius:0}
+#arGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.card{width:auto;height:auto;aspect-ratio:264/170;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;border:0;padding:0;border-radius:0}
+.card canvas{width:100%!important;height:100%!important}
 .card:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 #arMsg:empty{display:none}#arMsg{margin-bottom:10px}#arSentinel{height:1px}
 #arView{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
@@ -206,7 +207,7 @@ header{height:56px;padding:10px 12px 0;align-items:center}
 #sPop{flex-wrap:wrap}
 #arch{inset:56px 0 0;padding:12px 12px 30px}
 #arGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.card{width:auto;height:auto;aspect-ratio:264/170}.card canvas{width:100%!important;height:100%!important}
+
 .arStage{width:calc(100vw - 24px)}
 .arPanel{padding:14px 14px 16px}
 .arBig{max-height:none}
@@ -913,11 +914,14 @@ async function arLoad(reset){const t=TX[lang],grid=$("arGrid"),msg=$("arMsg");
 const arDesign=it=>({...(it.data||{}),cols:it.cols,rows:it.rows,craft:it.craft});
 const arBg=d=>/^#[0-9a-f]{6}$/i.test(d.b||"")?d.b:"#fff";
 function arCard(it,k){const d=arDesign(it),el=document.createElement("button");el.className="card";el.title=it.title||"";el.style.background=arBg(d);
- arQueue(()=>{try{el.appendChild(simThumb(d,264,170,8))}catch(e){try{el.appendChild(thumb(d,248,156))}catch(e2){}}});
+ el._d=d;arThumb(el);
  el.onclick=()=>{el.blur();arOpenView(k)};return el}
 /* big view: one design at a time, arrows / keyboard to move, load into the editor */
 const arQ=[];let arQBusy=false;
 function arQueue(f){arQ.push(f);if(!arQBusy){arQBusy=true;const run=()=>{const t=performance.now();while(arQ.length&&performance.now()-t<24)arQ.shift()();if(arQ.length)setTimeout(run,0);else arQBusy=false};setTimeout(run,0)}}
+/* card thumbnails are drawn at the card's real size, and redrawn when the grid width changes */
+function arThumb(el){arQueue(()=>{if(!el.isConnected)return;const d=el._d,w=el.clientWidth||264,h=el.clientHeight||170;el.textContent="";try{el.appendChild(simThumb(d,w,h,8*w/264))}catch(e){try{el.appendChild(thumb(d,w-16,h-14))}catch(e2){}}})}
+{let rt=0,lastW=0;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{const c=document.querySelector("#arGrid .card");if(!c||$("arch").hidden||c.clientWidth===lastW)return;lastW=c.clientWidth;arQ.length=0;document.querySelectorAll("#arGrid .card").forEach(arThumb)},250)})}
 let arIdx=-1;
 function arOpenView(k){arIdx=k;$("arView").hidden=false;arShow()}
 function arCloseView(){$("arView").hidden=true;arIdx=-1}
