@@ -367,7 +367,7 @@ const DG={font:"Noto Sans KR",weight:300,fs:16,sx:100,tilt:0,ls:0,lh:1.3};
 const txtEl=$("txt"),cvL=$("cvL"),cvR=$("cvR");
 /* sample text per craft and UI language (JP gets Japanese text in Noto Sans JP) */
 const SAMPLE_T={ko:{knit:m=>m?"글자를\n실로\n써 보세요":"글자를 실로 써 보세요\nType in Stitch",cross:"실과 바늘로\n글쓰기",filet:"뜨개질"},
- en:{knit:m=>m?"Write\nin\nyarn":"Write your words in yarn\nType in Stitch",cross:"Writing with\nneedle & thread",filet:"Knitting"},
+ en:{knit:m=>m?"Writing\nin\nyarn":"Writing in yarn\nType in Stitch",cross:"Writing with\nneedle & thread",filet:"Knitting"},
  ja:{knit:m=>m?"文字を\n糸で\n書いてみよう":"糸で文字を書いてみよう\nType in Stitch",cross:"糸と針で\n文字を書く",filet:"編み物"}};
 const sampleText=(c,l)=>{const v=(SAMPLE_T[l]||SAMPLE_T.ko)[c]||SAMPLE_T.ko.knit;return typeof v==="function"?v(innerWidth<=820):v};
 const sampleFont=l=>l==="ja"?"Noto Sans JP":l==="en"?"Inter":"Noto Sans KR";
