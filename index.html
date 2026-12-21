@@ -32,7 +32,7 @@ header>*{pointer-events:auto}
 .logo{font:400 40px/1 var(--mono);display:flex;align-items:flex-start;gap:12px;letter-spacing:.02em;user-select:none;white-space:nowrap}
 .logo span{display:inline-block;padding-bottom:4px;border-bottom:2px solid currentColor}
 .logo .in{border-bottom:0;border-top:2px solid currentColor;padding:2px 2px 0;margin-top:10px}
-#steps{display:flex;gap:125px;margin:16px 82px 0 auto}
+#steps{display:flex;gap:125px;margin:16px 60px 0 auto}
 #steps .ib{font:400 22px/1 var(--mono);color:var(--mute);padding:0 0 6px;border-bottom:2px solid transparent}
 #steps .ib:hover{color:var(--fg)}
 #steps button.ib.on{color:var(--fg);border-bottom-color:var(--fg)}
@@ -224,7 +224,7 @@ header{height:56px;padding:10px 12px 0;align-items:center}
 <header>
 <div class="logo" aria-label="Type in Stitch"><span>Type</span><span class="in">in</span><span>Stitch</span></div>
 <nav id="steps"><button id="st1" class="ib on">Type</button><button id="st4" class="ib">Archive</button></nav>
-<span class="lang"><button id="lko" class="ib">KO</button><button id="len" class="ib">EN</button></span>
+<span class="lang"><button id="lko" class="ib">KO</button><button id="len" class="ib">EN</button><button id="lja" class="ib">JA</button></span>
 </header>
 <main class="app">
 <textarea id="txt" class="hid" wrap="off" spellcheck="false">글자를 실로 써 보세요
@@ -248,7 +248,7 @@ Type in Stitch</textarea>
 <select id="craft" class="sel" data-ti="craftT"><option value="knit" data-i="cKnit"></option><option value="cross" data-i="cCross"></option><option value="filet" data-i="cFilet"></option></select></div>
 <div class="cd" id="typeC">
 <div class="pw"><button class="sel" id="fontB" type="button"></button><select id="font" hidden></select>
-<div class="pop" id="fontPop" hidden><div class="ftabs" id="ftabs"><button class="ib" data-l="ko">한국어</button><button class="ib" data-l="en">English</button><button class="ib" data-l="ja">日本語</button><button class="ib" data-l="local" hidden>내 서체</button></div><div class="flist" id="flist"></div></div></div>
+<div class="pop" id="fontPop" hidden><div class="ftabs" id="ftabs"><button class="ib" data-l="ko">한국어</button><button class="ib" data-l="en">English</button><button class="ib" data-l="ja">日本語</button><button class="ib" data-l="local" data-i="myF" hidden>내 서체</button></div><div class="flist" id="flist"></div></div></div>
 <select id="weight" class="sel"></select>
 <div class="pw"><div class="fsz pair" data-sl="fs"></div>
 <div class="pop menu" id="fsMenu" hidden></div></div>
@@ -349,13 +349,19 @@ en:{title:"🧶 Knit Chart Maker",arch:"Archive",arSub:"Browse charts other peop
 };
 Object.assign(TX.ko,{rsT:"설정 초기화 (글자는 그대로)",arPrev:"이전",arNext:"다음",arClose:"닫기",optMin:"최소 크기",optBest:"글자 최적화",chart:"도안",sim:"시뮬레이션",cKnit:"대바늘(메리야스 뜨기)",cCross:"십자수",cFilet:"코바늘(방안뜨기)",sizeL:"사이즈",gaugeL:"게이지",autoL:"사이즈 지정",saveL:"저장",upL:"업로드",ls:"글자 간격",sx:"글자 폭",tilt:"기울기",bs:"펜 굵기",pickC:"색상 선택",lh:"행간",pen:"그리기",zoom:"확대",cn:"코",rn:"단"});
 Object.assign(TX.en,{rsT:"Reset settings (keeps your text)",arPrev:"Previous",arNext:"Next",arClose:"Close",optMin:"Min size",optBest:"Best legibility",chart:"Chart",sim:"Simulation",cKnit:"Knitting (stockinette)",cCross:"Cross stitch",cFilet:"Filet crochet",sizeL:"Size",gaugeL:"Gauge",autoL:"Set size",saveL:"Save",upL:"Upload",ls:"Letter spacing",sx:"Width",tilt:"Tilt",bs:"Pen size",pickC:"Color",lh:"Line spacing",pen:"Draw",zoom:"Zoom",cn:"st",rn:"rows"});
+/* Japanese UI: English as the base so no key is ever missing, then every string people see */
+TX.ja={...TX.en,title:"🧶 編み図メーカー",arch:"アーカイブ",arSub:"ほかの人が作った編み図を眺めて、読み込んで続きを作れます。",arAll:"すべて",arRefresh:"再読み込み",arMore:"もっと見る",arOpen:"読み込む",arDel:"削除",arDelQ:"この編み図をアーカイブから削除しますか？",arAnon:"匿名",arLoading:"読み込み中…",arEmpty:"まだ編み図がありません。最初の一枚をアップロードしてみましょう！",arErr:"アーカイブに接続できませんでした。しばらくしてからもう一度お試しください。",arNoCfg:"アーカイブがまだ接続されていません。(config.js に Supabase の URL とキーを入れてください)",arSending:"アップロード中…",up:"アーカイブにアップロード",upTitleL:"タイトル (必須)",upNickL:"ニックネーム (任意)",upNote:"アップロードした編み図は公開されます。削除はアップロードしたブラウザからのみできます。",upGo:"アップロード",cancel:"キャンセル",upNeedTitle:"タイトルを入力してください。",upTooBig:"編み図が大きすぎてアップロードできません。",
+ craftT:"シミュレーションの種類",optMinT:"読める範囲でいちばん小さい文字サイズにして、上下左右2目・2段の余白で編み図を切り詰めます",optBestT:"文字がいちばんはっきり見えるサイズにして、上下左右2目・2段の余白で編み図を切り詰めます",optRun:"最適化中…",pxNote:k=>` · フォントの1ピクセル = ${k}×${k}マス`,optDone:(m,c,r,f)=>`${m==="min"?"最小サイズ":"文字を最適化"} · ${c}目 × ${r}段 · 文字サイズ ${f}段`,optEmpty:"先に文字を入力してください",
+ weight:"太さ",fph:"フォント名を入力",hUndo:"元に戻す",hRedo:"やり直す",ph:"クリックして文字を入力",fit:"合わせる",font:"書体",fs:"文字サイズ (段)",align:"揃え",l:"左揃え",c:"中央揃え",r:"右揃え",j:"両端揃え",cA:"文字の色",cB:"背景の色",undo:"元に戻す",inf:(w,h,a,b)=>`仕上がり約 ${w} × ${h} cm · ${b}目中 ${a}目が模様`,sum:(s,w,h)=>`${s.cols}目 × ${s.rows}段 · ゲージ ${s.gst}目 × ${s.grw}段 / 10cm · 約 ${w} × ${h} cm`,
+ rsT:"設定をリセット (文字はそのまま)",arPrev:"前へ",arNext:"次へ",arClose:"閉じる",optMin:"最小サイズ",optBest:"文字を最適化",chart:"編み図",sim:"シミュレーション",cKnit:"棒針(メリヤス編み)",cCross:"クロスステッチ",cFilet:"かぎ針(方眼編み)",sizeL:"サイズ",gaugeL:"ゲージ",autoL:"サイズを指定",saveL:"保存",upL:"アップロード",ls:"文字間隔",sx:"文字幅",tilt:"傾き",bs:"ペンの太さ",pickC:"色を選ぶ",lh:"行間",pen:"描く",zoom:"拡大",cn:"目",rn:"段",myF:"マイフォント"};
+TX.ko.myF="내 서체";TX.en.myF="My fonts";
 const SL=[["fs",3,200,1,16],["sx",40,180,1,100],["tilt",-30,30,1,0],["ls",-20,100,1,0],["lh",.8,2.5,.05,1.3],["cols",5,400,1,122],["rows",5,500,1,46],["gst",5,60,.5,22],["grw",5,80,.5,30],["bs",1,20,1,1]];
 SL.forEach(([id,mn,mx,st,v])=>{const el=document.querySelector(`[data-sl=${id}]`),R=`<input type="range" id="${id}R" min="${mn}" max="${mx}" step="${st}" value="${v}">`,N=`<input type="number" id="${id}" min="${mn}" max="${mx}" step="${st}" value="${v}">`;
 el.classList.add("pair");el.innerHTML=el.dataset.m==="pop"?`<div class="pl"><label for="${id}" data-i="${id}"></label>${N}</div>${R}`:R+N+(el.dataset.u?`<span class="u" data-i="${el.dataset.u}"></span>`:"")+(id==="fs"?`<button class="ib" id="fsB" type="button">${fsvg("chev")}</button>`:"")});
 const paintR=()=>document.querySelectorAll(".pop input[type=range]").forEach(r=>{const a=+r.min,b=+r.max;r.style.setProperty("--p",(clamp((+r.value-a)/(b-a),0,1)*100)+"%")});
 const setVal=(id,v)=>{$(id).value=v;$(id+"R").value=v;paintR()};
 
-let drawMode=false,penK="a",dredo=[],lang=(navigator.language||"ko").startsWith("ko")?"ko":"en",modeR="sim",tool="pen",fillMode="fill",step=1,fit=true;
+let drawMode=false,penK="a",dredo=[],lang=(n=>n.startsWith("ko")?"ko":n.startsWith("ja")?"ja":"en")(navigator.language||"ko"),modeR="sim",tool="pen",fillMode="fill",step=1,fit=true;
 let dr=new Map(),gcw=14,gchh=10,caretOn=true,bits=null,oc=null,pc=0,pr=0,undo=[],busy=false,again=false,tcv=null,lay={};
 const DG={font:"Noto Sans KR",weight:300,fs:16,sx:100,tilt:0,ls:0,lh:1.3};
 const txtEl=$("txt"),cvL=$("cvL"),cvR=$("cvR");
@@ -367,7 +373,7 @@ const num=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)?v:d};
 const mkBox=o=>({id:uid++,text:"",styles:[],G:{...DG},align:"left",x:0,y:0,w:40,h:40,full:false,...o});
 let boxes=[mkBox({text:prevText,styles:Array.from({length:prevText.length},()=>null),full:true})];cur=boxes[0].id;
 const B=()=>boxes.find(b=>b.id===cur)||boxes[0];
-function applyLang(){setTimeout(()=>{fitBar();if(fit)fitZoom();render()});document.documentElement.lang=lang;document.querySelectorAll("[data-i]").forEach(e=>e.textContent=TX[lang][e.dataset.i]);$("lko").classList.toggle("on",lang==="ko");$("len").classList.toggle("on",lang==="en");document.querySelectorAll("[data-ti]").forEach(e=>e.title=TX[lang][e.dataset.ti]);$("fname").placeholder=TX[lang].fph;updLabels();updNav();updInfo()}
+function applyLang(){setTimeout(()=>{fitBar();if(fit)fitZoom();render()});document.documentElement.lang=lang;document.querySelectorAll("[data-i]").forEach(e=>e.textContent=TX[lang][e.dataset.i]);$("lko").classList.toggle("on",lang==="ko");$("len").classList.toggle("on",lang==="en");$("lja").classList.toggle("on",lang==="ja");document.querySelectorAll("[data-ti]").forEach(e=>e.title=TX[lang][e.dataset.ti]);$("fname").placeholder=TX[lang].fph;updLabels();updNav();updInfo()}
 const S=()=>({cols:clamp(Math.round(num("cols",122)),5,400),rows:clamp(Math.round(num("rows",46)),5,500),
 gst:clamp(num("gst",22),3,80),grw:clamp(num("grw",30),3,100),a:$("colA").value,b:$("colB").value});
 function shade(h,f){const n=parseInt(h.slice(1),16);const c=[n>>16,(n>>8)&255,n&255].map(v=>clamp(Math.round(v*f),0,255));return`rgb(${c})`}
@@ -911,7 +917,7 @@ function arCloseView(){$("arView").hidden=true;arIdx=-1}
 function arShow(){const it=AR.items[arIdx];if(!it)return;const t=TX[lang],d=arDesign(it),big=$("arBig"),dt=new Date(it.created_at);
  big.textContent="";big.style.background=arBg(d);const r=big.getBoundingClientRect();try{big.appendChild(simThumb(d,Math.max(50,r.width),Math.max(50,r.height),30))}catch(e){try{big.appendChild(thumb(d,Math.max(50,r.width-60),Math.max(50,r.height-60)))}catch(e2){}}
  $("arTitle").textContent=it.title||"";$("arNick").textContent=it.nickname||t.arAnon;
- $("arKind").textContent=arCraftName(it.craft);{const sp=lang==="ko"?"":" ";$("arSize").textContent=it.cols+sp+t.cn+" × "+it.rows+sp+t.rn}$("arDate").textContent=isNaN(dt)?"":dt.toLocaleDateString(lang==="ko"?"ko-KR":"en-US");
+ $("arKind").textContent=arCraftName(it.craft);{const sp=lang==="en"?" ":"";$("arSize").textContent=it.cols+sp+t.cn+" × "+it.rows+sp+t.rn}$("arDate").textContent=isNaN(dt)?"":dt.toLocaleDateString({ko:"ko-KR",en:"en-US",ja:"ja-JP"}[lang]);
  $("arDelB").hidden=!arMine()[it.id];arNavState()}
 function arNavState(){if(arIdx<0)return;$("arPrev").disabled=arIdx<=0;$("arNext").disabled=arIdx>=AR.items.length-1&&!AR.more}
 async function arStep(dir){if(arIdx<0)return;let k=arIdx+dir;if(k<0)return;
@@ -1069,7 +1075,7 @@ const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.hei
 const title=(boxes.map(b=>b.text).join("\n").split("\n").find(l=>l.trim())||"Knit Chart").slice(0,40);
 ctx.fillStyle="#222";ctx.textBaseline="top";ctx.textAlign="left";ctx.font='bold 30px "Noto Sans KR",sans-serif';ctx.fillText(title,g.L+6,10);
 ctx.font='16px "Noto Sans KR",sans-serif';
-ctx.fillText(`${s.cols}${t.cn} × ${s.rows}${t.rn}  ·  ${lang==="ko"?"게이지":"Gauge"} ${s.gst}${t.cn} × ${s.grw}${t.rn} / 10cm  ·  ${(s.cols*10/s.gst).toFixed(1)} × ${(s.rows*10/s.grw).toFixed(1)} cm`,g.L+6,50);
+ctx.fillText(`${s.cols}${t.cn} × ${s.rows}${t.rn}  ·  ${t.gaugeL} ${s.gst}${t.cn} × ${s.grw}${t.rn} / 10cm  ·  ${(s.cols*10/s.gst).toFixed(1)} × ${(s.rows*10/s.grw).toFixed(1)} cm`,g.L+6,50);
 draw(ctx,z,"chart",s,hh,1,false);
 const doc=new jspdf.jsPDF({orientation:c.width>c.height?"l":"p",unit:"mm",format:"a4"});
 const put=cv=>{const pw=doc.internal.pageSize.getWidth()-16,ph=doc.internal.pageSize.getHeight()-16,k=Math.min(pw/cv.width,ph/cv.height);doc.addImage(cv.toDataURL("image/jpeg",.92),"JPEG",8,8,cv.width*k,cv.height*k)};
@@ -1083,7 +1089,7 @@ function saveJPG(){if(!bits)return;window.__scr=0;window.__ext=null;const s=S(),
 const W=sim?s.cols*z:g.W,H=sim?s.rows*g.ch:g.H,k=Math.max(1,Math.min(4,12000/W,12000/H));c.width=Math.floor(W*k);c.height=Math.floor(H*k);
 const ctx=c.getContext("2d");ctx.fillStyle=sim?s.b:"#fff";ctx.fillRect(0,0,c.width,c.height);ctx.scale(k,k);if(sim)ctx.translate(-g.L,-g.T);draw(ctx,z,modeR,s,0,k,false);
 const a=document.createElement("a");a.download=sim?"knit-simulation.jpg":"knit-chart.jpg";a.href=c.toDataURL("image/jpeg",.95);a.click();render()}
-$("lko").onclick=()=>{lang="ko";applyLang()};$("len").onclick=()=>{lang="en";applyLang()};
+$("lko").onclick=()=>{lang="ko";applyLang()};$("len").onclick=()=>{lang="en";applyLang()};$("lja").onclick=()=>{lang="ja";applyLang()};
 ["colA","colB"].forEach(i=>$(i).addEventListener("input",render));
 document.fonts.ready.then(()=>fitBar());icons();applyLang();pushHist();applyView();goStep(1);paintR();updPanel();["cols","rows"].forEach(k=>{$(k).disabled=autoSize;$(k+"R").disabled=autoSize});build();
 </script>
