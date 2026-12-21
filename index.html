@@ -67,7 +67,14 @@ canvas{display:block;max-width:none}
 .dright{display:flex;gap:10px;pointer-events:none}
 #undoC{padding:0 7px}
 #undoC .ib{width:24px;height:24px}#undoC .dv{margin:0 8px 0 9px}
-#optC{padding:0 15px 0 10px}
+#optC{padding:0 15px 0 10px;position:relative;overflow:hidden}
+#optC .ib.run{color:var(--fg)}
+#optSpin{display:none;width:24px;height:24px;align-items:center;justify-content:center;flex:none}
+#optSpin i{width:15px;height:15px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:optsp .7s linear infinite}
+#optC.busy #optMin [data-fi]{display:none}#optC.busy #optSpin{display:flex}
+#optBar{position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--fg);transition:width .25s}
+@keyframes optsp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#optSpin i{animation-duration:2.4s}}
 #optC .ib{height:40px}#optMin{gap:9px}#optC .dv{margin:0 14px 0 15px}
 #viewC{padding:0 12px 0 11px}
 #viewC>.fi{margin-right:15px}
@@ -234,7 +241,7 @@ Type in Stitch</textarea>
 <button class="cd dk" id="upbtn"><span data-fi="upload"></span><span data-i="upL"></span></button></div>
 </div>
 <div class="drow" id="drow">
-<div class="cd" id="optC"><button id="optMin" class="ib" data-ti="optMinT"><span data-fi="wand"></span><span data-i="optMin"></span></button><span class="dv"></span><button id="optBest" class="ib" data-ti="optBestT"><span data-i="optBest"></span></button></div>
+<div class="cd" id="optC"><button id="optMin" class="ib" data-ti="optMinT"><span data-fi="wand"></span><span id="optSpin"><i></i></span><span data-i="optMin"></span></button><span class="dv"></span><button id="optBest" class="ib" data-ti="optBestT"><span data-i="optBest"></span></button><span id="optBar"></span></div>
 <div class="cd" id="viewC"><span data-fi="view"></span><div id="modeR"><button data-v="chart" class="ib" data-i="chart"></button><button data-v="sim" class="ib on" data-i="sim"></button></div>
 <select id="craft" class="sel" data-ti="craftT"><option value="knit" data-i="cKnit"></option><option value="cross" data-i="cCross"></option><option value="filet" data-i="cFilet"></option></select></div>
 <div class="cd" id="typeC">
@@ -969,7 +976,13 @@ return((gT?gK/gT:1)+(sT?sK/sT:1))/2}
 let lastOpt=null;
 async function natWidth(b,f){const R=Math.min(500,Math.ceil(b.text.split("\n").length*f*3+f)+6);setVal("cols",400);setVal("rows",R);Object.assign(b,{full:false,x:0,y:0,w:400,h:R});await waitBuild();
 const s=S();let x0=1e9,x1=-1;for(let r=0;r<s.rows;r++)for(let q=0;q<s.cols;q++)if(bits[r*s.cols+q]){if(q<x0)x0=q;if(q>x1)x1=q}return x1>=0?x1-x0+1:0}
-async function optimize(mode){lastOpt=mode;const t=TX[lang],b=B(),btns=[$("optMin"),$("optBest")],need=OPT.ratio[mode];
+/* loading state while optimizing: spinner in place of the wand, progress line under the card */
+function optBusy(on,mode){const c=$("optC");c.classList.toggle("busy",on);$("optMin").classList.toggle("run",on&&mode==="min");$("optBest").classList.toggle("run",on&&mode==="best");
+ document.body.style.cursor=on?"progress":"";$("optBar").style.width=on?"4%":"100%";if(!on)setTimeout(()=>{if(!c.classList.contains("busy"))$("optBar").style.width="0"},350)}
+const yieldUI=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
+const optProg=f=>{$("optBar").style.width=Math.round(4+96*Math.min(1,f))+"%"};
+async function optimize(mode){if(!B().text.trim())return optimizeRun(mode);optBusy(true,mode);await yieldUI();try{return await optimizeRun(mode)}finally{optBusy(false)}}
+async function optimizeRun(mode){lastOpt=mode;const t=TX[lang],b=B(),btns=[$("optMin"),$("optBest")],need=OPT.ratio[mode];
 if(!b.text.trim()){$("hintL").textContent=t.optEmpty;return}
 btns.forEach(x=>x.disabled=true);$("hintL").textContent=t.optRun;
 const fs0=b.G.fs,ar0=S().gst/S().grw,wasFull=b.full,fullW=S().cols,nat0=b.wRel?await natWidth(b,fs0):0,W0=wasFull?fullW:b.wRel?(b.wRel>=.97?400*fs0/Math.max(1,fs0):Math.max(1,b.wRel*nat0)):b.w,st0=b.styles.map(x=>x&&x.fs),nL=Math.max(1,(lay[b.id]&&lay[b.id].lines.length)||b.text.split("\n").length);
@@ -982,7 +995,7 @@ if(PX){/* pixel font: only whole multiples of its pixel grid, glyph pixels snapp
  const align=async f=>{setFs(f);b.x=0;b.y=0;await waitBuild();return{v:1,x:0,y:0}};
  const k=mode==="min"?1:2;best=await align(k*PX);fs=k*PX}
 else{setFs(OPT.ref);b.x=0;b.y=0;await waitBuild();const ref=legScore();
- fs=OPT.min;for(;fs<=OPT.max;fs++){best=await score(fs);if(best.v>=ref*need)break}
+ fs=OPT.min;for(;fs<=OPT.max;fs++){optProg((fs-OPT.min)/18);await yieldUI();best=await score(fs);if(best.v>=ref*need)break}
  fs=Math.min(fs,OPT.max);if(!best||best.v<ref*need)best=await score(fs)}
 b.x=best.x;b.y=best.y;await waitBuild();
 const s=S(),m=OPT.margin;let x0=1e9,x1=-1,y0=1e9,y1=-1;
