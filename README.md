@@ -64,6 +64,8 @@ Supabase 대시보드 → **Table Editor → patterns** 에서 행을 선택해 
 | Noto Sans KR · Noto Serif KR · Inter · Baskervville | Google Fonts | |
 | Tiny5 · Silkscreen · Jacquarda Bastarda 9 | Google Fonts | 픽셀 서체 |
 | Neo둥근모 · 도스고딕 · 도스명조 | `fonts/` 폴더 | 픽셀 서체 |
+| Noto Sans JP · Noto Serif JP · M PLUS Rounded 1c | Google Fonts | 일본어 |
+| DotGothic16 | Google Fonts | 일본어 픽셀 서체 (16) |
 
 ### 픽셀 서체 처리
 

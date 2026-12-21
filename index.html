@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Type in Stitch</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&family=Noto+Serif+KR:wght@200..900&family=Inter:wght@100..900&family=Baskervville:wght@400..700&family=Tiny5&family=Silkscreen:wght@400;700&family=Jacquarda+Bastarda+9&family=Cutive+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&family=Noto+Serif+KR:wght@200..900&family=Inter:wght@100..900&family=Baskervville:wght@400..700&family=Tiny5&family=Silkscreen:wght@400;700&family=Jacquarda+Bastarda+9&family=Noto+Sans+JP:wght@100..900&family=Noto+Serif+JP:wght@200..900&family=M+PLUS+Rounded+1c:wght@100;300;400;500;700;800;900&family=DotGothic16&family=Cutive+Mono&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:"DOSMyungjo";src:url("fonts/DOSMyungjo.woff2") format("woff2");font-display:swap}
 @font-face{font-family:"DOSGothic";src:url("fonts/DOSGothic.woff2") format("woff2");font-display:swap}
@@ -87,7 +87,15 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 .fld .u{color:var(--gray);flex:none}
 .pair input[type=range]{display:none}
 #typeC{padding:0 17px 0 18px;gap:14px}
-#font{width:139px}#weight{width:75px}
+#fontB{width:139px;justify-content:flex-start;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block;line-height:24px;font:500 12px/24px "Noto Sans KR",sans-serif;border-bottom:1px solid var(--gray);color:var(--fg)}
+#fontPop{bottom:calc(100% + 18px);padding:12px 0 8px;width:220px}
+.ftabs{display:flex;gap:14px;padding:0 14px 8px;border-bottom:1px solid var(--div)}
+.ftabs .ib{font:500 11px/16px "Noto Sans KR",sans-serif;color:var(--gray);padding-bottom:2px;border-bottom:1.5px solid transparent}
+.ftabs .ib.on{color:var(--fg);border-bottom-color:var(--fg)}
+.flist{max-height:260px;overflow:auto;padding-top:4px}
+.flist .ib{display:flex;width:100%;justify-content:flex-start;padding:7px 14px;font-size:14px;line-height:1.3;color:var(--fg)}
+.flist .ib:hover{background:var(--bg)}.flist .ib.on{font-weight:700}
+.flist small{margin-left:auto;padding-left:8px;font:400 10px "Noto Sans KR",sans-serif;color:var(--gray)}#weight{width:75px}
 .fsz{position:relative;display:flex;align-items:center;width:48px;height:24px;border-bottom:1px solid var(--gray);font:500 12px "Noto Sans KR",sans-serif}
 .fsz input{width:100%}
 .fsz .ib{width:16px;height:24px;flex:none}
@@ -239,7 +247,8 @@ Type in Stitch</textarea>
 <div class="cd" id="viewC"><span data-fi="view"></span><div id="modeR"><button data-v="chart" class="ib" data-i="chart"></button><button data-v="sim" class="ib on" data-i="sim"></button></div>
 <select id="craft" class="sel" data-ti="craftT"><option value="knit" data-i="cKnit"></option><option value="cross" data-i="cCross"></option><option value="filet" data-i="cFilet"></option></select></div>
 <div class="cd" id="typeC">
-<select id="font" class="sel"></select>
+<div class="pw"><button class="sel" id="fontB" type="button"></button><select id="font" hidden></select>
+<div class="pop" id="fontPop" hidden><div class="ftabs" id="ftabs"><button class="ib" data-l="ko">한국어</button><button class="ib" data-l="en">English</button><button class="ib" data-l="ja">日本語</button><button class="ib" data-l="local" hidden>내 서체</button></div><div class="flist" id="flist"></div></div></div>
 <select id="weight" class="sel"></select>
 <div class="pw"><div class="fsz pair" data-sl="fs"></div>
 <div class="pop menu" id="fsMenu" hidden></div></div>
@@ -371,7 +380,7 @@ const hasSel=()=>selR.b>selR.a;
 function setSel(a,b){try{txtEl.setSelectionRange(a,b)}catch(e){}selR={a,b}}
 function updBoxPanel(){}
 function updPanel(){caretOn=true;const b=B(),e=hasSel()?effB(b,selR.a):b.G;{const P=(FM[b.G.font]||{}).px;["fs","fsR"].forEach(id=>$(id).step=P||1);["sx","sxR"].forEach(id=>$(id).step=P?100:1);["ls","lsR"].forEach(id=>$(id).step=P?+(100/P).toFixed(3):1)}
-$("font").value=e.font;fillW(e.font,e.weight);["fs","sx","tilt","ls","lh"].forEach(k=>setVal(k,e[k]));setAlignUI(b.align);updBoxPanel();renderOv()}
+$("font").value=e.font;syncFontB();fillW(e.font,e.weight);["fs","sx","tilt","ls","lh"].forEach(k=>setVal(k,e[k]));setAlignUI(b.align);updBoxPanel();renderOv()}
 function setProp(k,v){const b=B();
 if(hasSel()){for(let i=selR.a;i<selR.b;i++){b.styles[i]=b.styles[i]||{};b.styles[i][k]=v}}
 else{b.G[k]=v;b.styles.forEach(s=>{if(s)delete s[k]})}
@@ -387,9 +396,15 @@ const FM={
 "Baskervville":{l:"Baskervville",c:'"Baskervville"',g:["Baskervville"]},
 "Tiny5":{l:"Tiny5",c:'"Tiny5"',g:["Tiny5"],px:8},
 "Silkscreen":{l:"Silkscreen",c:'"Silkscreen"',g:["Silkscreen"],px:8},
-"Jacquarda Bastarda 9":{l:"Jacquarda Bastarda 9",c:'"Jacquarda Bastarda 9"',g:["Jacquarda Bastarda 9"],px:13}};
+"Jacquarda Bastarda 9":{l:"Jacquarda Bastarda 9",c:'"Jacquarda Bastarda 9"',g:["Jacquarda Bastarda 9"],px:13},
+"Noto Sans JP":{l:"Noto Sans JP",c:'"Noto Sans JP"',g:["Noto Sans JP"]},
+"Noto Serif JP":{l:"Noto Serif JP",c:'"Noto Serif JP"',g:["Noto Serif JP"]},
+"M PLUS Rounded 1c":{l:"M PLUS Rounded 1c",c:'"M PLUS Rounded 1c"',g:["M PLUS Rounded 1c"]},
+"DotGothic16":{l:"DotGothic16",c:'"DotGothic16"',g:["DotGothic16"],px:16,autoPx:1}};
+/* which tab of the font picker each font belongs to */
+const FLANG={"Noto Sans KR":"ko","Noto Serif KR":"ko","NeoDunggeunmo":"ko","DOSGothic":"ko","DOSMyungjo":"ko","Inter":"en","Baskervville":"en","Tiny5":"en","Silkscreen":"en","Jacquarda Bastarda 9":"en","Noto Sans JP":"ja","Noto Serif JP":"ja","M PLUS Rounded 1c":"ja","DotGothic16":"ja"};
 const ALLW=[100,200,300,400,500,600,700,800,900],WN={100:"Thin",200:"ExtraLight",300:"Light",400:"Regular",500:"Medium",600:"SemiBold",700:"Bold",800:"ExtraBold",900:"Black"};
-FM["Noto Sans KR"].w=ALLW;FM["Noto Serif KR"].w=ALLW.slice(1);FM["Inter"].w=ALLW;FM["Baskervville"].w=[400,500,600,700];FM["Silkscreen"].w=[400,700];["NeoDunggeunmo","DOSGothic","DOSMyungjo","Tiny5","Jacquarda Bastarda 9"].forEach(k=>FM[k].w=[400]);
+FM["Noto Sans KR"].w=ALLW;FM["Noto Serif KR"].w=ALLW.slice(1);FM["Inter"].w=ALLW;FM["Baskervville"].w=[400,500,600,700];FM["Silkscreen"].w=[400,700];FM["Noto Sans JP"].w=ALLW;FM["Noto Serif JP"].w=ALLW.slice(1);FM["M PLUS Rounded 1c"].w=[100,300,400,500,700,800,900];["NeoDunggeunmo","DOSGothic","DOSMyungjo","Tiny5","Jacquarda Bastarda 9","DotGothic16"].forEach(k=>FM[k].w=[400]);
 function snapW(f,w){const L=(FM[f]||FM["Noto Sans KR"]).w||ALLW;return L.reduce((a,b)=>Math.abs(b-w)<Math.abs(a-w)?b:a)}
 function fillW(f,w){const L=(FM[f]||FM["Noto Sans KR"]).w||ALLW,sel=$("weight");sel.innerHTML=L.map(x=>`<option value="${x}">${WN[x]}</option>`).join("");sel.value=snapW(f,w)}
 const gDef=document.createElement("optgroup"),gLoc=document.createElement("optgroup");gDef.label="기본 서체 / Default";gLoc.label="내 컴퓨터 서체 / Installed";
@@ -452,6 +467,17 @@ async function build(){
 if(busy){again=true;return}busy=true;
 try{await doBuild();if(autoSize)await fitAll()}catch(e){console.error(e)}
 busy=false;if(again){again=false;build()}}
+/* pixel fonts whose dots don't start on the glyph origin (DotGothic16): find each glyph's dot-grid phase once */
+const phC={};
+function pxPhase(f,ch){const key=f+"|"+ch;if(phC[key])return phC[key];const fm=FM[f],u=16,S=u*fm.px,c=document.createElement("canvas");c.width=S*2;c.height=S*2;
+ const x=c.getContext("2d",{willReadFrequently:true}),X0=S/2,BY=S*1.5;x.font=`${S}px ${fm.c}`;x.fillText(ch,X0,BY);
+ const d=x.getImageData(0,0,c.width,c.height).data,W=c.width,H=c.height,hs=[],vs=[],lens={},a=(xx,y)=>d[(y*W+xx)*4+3]>127;
+ for(let y=0;y<H;y+=3){let k=0;while(k<W){const v=a(k,y);let e=k;while(e<W&&a(e,y)===v)e++;if(v){hs.push(k);if(e-k>=u*.8&&e-k<=u*1.6)lens[e-k]=(lens[e-k]||0)+1}k=e}}
+ for(let xx=0;xx<W;xx+=3){let k=0;while(k<H){const v=a(xx,k);let e=k;while(e<H&&a(xx,e)===v)e++;if(v)vs.push(k);k=e}}
+ if(!hs.length)return phC[key]=[0,0];
+ const L=+((Object.entries(lens).sort((p,q)=>q[1]-p[1])[0]||[u])[0]),ov=Math.max(0,(L-u)/2);
+ const mode=arr=>{const h={};for(const v of arr){const m=Math.round(((v%u)+u)%u)%u;h[m]=(h[m]||0)+1}let m=+Object.entries(h).sort((p,q)=>q[1]-p[1])[0][0]/u;return m>.5?m-1:m};
+ return phC[key]=[-mode(hs.map(v=>v+ov-X0)),-mode(vs.map(v=>v+ov-BY))]}
 async function doBuild(){
 const s=S();boxes.forEach(b=>{if(b.full){b.x=0;b.y=0;b.w=s.cols;b.h=s.rows}});
 const fonts=new Set(["Noto Sans KR|400","Noto Sans KR|700"]);let sample="";
@@ -490,7 +516,7 @@ if(align==="justify"&&n>1){const k=(W-nat)/(n-1);for(let j=1;j<n;j++)gaps[j]+=PX
 else if(align==="justify"&&n===1){const ch=L.w[0].e-L.w[0].a;if(ch>1&&nat<W){ls=(W-nat)/(ch-1);nat=W}}
 else x0=align==="center"?(W-nat)/2:align==="right"?W-nat:0;
 let by=y0+L.h/2+L.mf*chh*.35;if(PXB){by=Math.round((oy+by)/chh)*chh-oy;x0=Math.round((ox+x0)/cw)*cw-ox}const gl=[];let px=x0;
-L.w.forEach((w,k)=>{px+=gaps[k];for(let i=w.a;i<w.e;i++){const e=E[i],wi=cwid(i);x.font=fstr(e);x.save();x.translate(px,by);x.transform(1,0,-Math.tan(e.tilt*Math.PI/180),1,0,0);x.scale(e.sx/100*pxf(e),1);x.fillText(T[i],0,0);x.restore();gl.push({i,x:px,w:wi});px+=wi+ls}});
+L.w.forEach((w,k)=>{px+=gaps[k];for(let i=w.a;i<w.e;i++){const e=E[i],wi=cwid(i);x.font=fstr(e);x.save();x.translate(px,by);x.transform(1,0,-Math.tan(e.tilt*Math.PI/180),1,0,0);x.scale(e.sx/100*pxf(e),1);{const fm=FM[e.font]||{};if(fm.autoPx){const o=pxPhase(e.font,T[i]);x.translate(o[0]*e.fs*chh/fm.px,o[1]*e.fs*chh/fm.px)}}x.fillText(T[i],0,0);x.restore();gl.push({i,x:px,w:wi});px+=wi+ls}});
 lo.push({y:y0,h:L.h,g:gl,st:L.w.length?L.w[0].a:L.st,x0,by});y0+=L.h;
 });
 x.restore();
@@ -1010,14 +1036,23 @@ zs.addEventListener("pointerdown",e=>{zd=true;zs.setPointerCapture(e.pointerId);
 ["pointerup","pointercancel"].forEach(v=>zs.addEventListener(v,()=>zd=false));
 zs.addEventListener("wheel",e=>{e.preventDefault();$("zoom").value=clamp(+$("zoom").value*(e.deltaY<0?1.1:1/1.1),ZA,ZB);fit=false;fitWas=false;pin=null;paintZ();render()},{passive:false})}
 /* popovers & menus */
-const POPS=[["typeB","typePop"],["lhB","lhPop"],["fsB","fsMenu"],["saveB","saveMenu"],["sizeB","sPop"],["gaugeB","gPop"]];
+const POPS=[["fontB","fontPop"],["typeB","typePop"],["lhB","lhPop"],["fsB","fsMenu"],["saveB","saveMenu"],["sizeB","sPop"],["gaugeB","gPop"]];
 function closePops(ex){POPS.forEach(([b,p])=>{if(p!==ex)$(p).hidden=true})}
-POPS.forEach(([b,p])=>$(b).addEventListener("click",()=>{const o=$(p).hidden;closePops();$(p).hidden=!o;if(o&&p==="fsMenu")fillFs();if(o&&p==="gPop")drawGG();paintR()}));
+POPS.forEach(([b,p])=>$(b).addEventListener("click",()=>{const o=$(p).hidden;closePops();$(p).hidden=!o;if(o&&p==="fsMenu")fillFs();if(o&&p==="fontPop"){fTab=FLANG[$("font").value]||(FM[$("font").value]?"local":"ko");fillFonts()}if(o&&p==="gPop")drawGG();paintR()}));
 document.addEventListener("pointerdown",e=>{if(e.target.closest(".pw"))return;closePops()});
 /* gauge preview: a 10 cm square split into stitches x rows */
 function drawGG(){const c=$("gcv"),x=c.getContext("2d"),k=c.width/160,n=Math.max(1,Math.round(num("gst",22))),m=Math.max(1,Math.round(num("grw",30))),pw=161/n,ph=161/m;
 x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,160,160);x.fillStyle="#d9d9d9";for(let r=0;r<m;r++)for(let q=0;q<n;q++)x.fillRect(q*pw,r*ph,pw-1,ph-1)}
 ["gst","grw"].forEach(i=>$(i).addEventListener("input",drawGG));
+/* font picker: language tabs, each font shown in its own face */
+let fTab="ko";
+function syncFontB(){const f=$("font").value;$("fontB").textContent=(FM[f]||{}).l||f}
+function fillFonts(){const cur=$("font").value,ids=Object.keys(FM).filter(id=>(FLANG[id]||"local")===fTab);
+ const loc=Object.keys(FM).some(id=>!FLANG[id]);document.querySelector('#ftabs [data-l=local]').hidden=!loc;
+ [...$("ftabs").children].forEach(b=>b.classList.toggle("on",b.dataset.l===fTab));
+ $("flist").innerHTML=ids.map(id=>`<button class="ib${id===cur?" on":""}" type="button" data-f="${id.replace(/"/g,"&quot;")}" style="font-family:${FM[id].c.replace(/"/g,"'")},sans-serif">${(FM[id].l||id).replace(/</g,"&lt;")}${FM[id].px?"<small>pixel</small>":""}</button>`).join("")}
+$("ftabs").onclick=e=>{const b=e.target.closest("button[data-l]");if(!b)return;fTab=b.dataset.l;fillFonts()};
+$("flist").onclick=e=>{const b=e.target.closest("button[data-f]");if(!b)return;$("font").value=b.dataset.f;$("font").dispatchEvent(new Event("change"));syncFontB();$("fontPop").hidden=true};
 function fillFs(){const P=(FM[B().G.font]||{}).px,L=P?[1,2,3,4,5,6,8].map(k=>k*P):[8,10,12,14,16,18,20,24,28,32,36,40],m=$("fsMenu");
 m.innerHTML=L.map(v=>`<button class="ib" type="button" data-v="${v}">${v}</button>`).join("")}
 $("fsMenu").onclick=e=>{const b=e.target.closest("button[data-v]");if(!b)return;$("fs").value=b.dataset.v;$("fs").dispatchEvent(new Event("input",{bubbles:true}));$("fsMenu").hidden=true};
