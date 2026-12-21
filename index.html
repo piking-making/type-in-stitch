@@ -367,9 +367,10 @@ const DG={font:"Noto Sans KR",weight:300,fs:16,sx:100,tilt:0,ls:0,lh:1.3};
 const txtEl=$("txt"),cvL=$("cvL"),cvR=$("cvR");
 /* sample text per craft and UI language (JP gets Japanese text in Noto Sans JP) */
 const SAMPLE_T={ko:{knit:m=>m?"글자를\n실로\n써 보세요":"글자를 실로 써 보세요\nType in Stitch",cross:"실과 바늘로\n글쓰기",filet:"뜨개질"},
+ en:{knit:m=>m?"Write\nin\nyarn":"Write your words in yarn\nType in Stitch",cross:"Writing with\nneedle & thread",filet:"Knitting"},
  ja:{knit:m=>m?"文字を\n糸で\n書いてみよう":"糸で文字を書いてみよう\nType in Stitch",cross:"糸と針で\n文字を書く",filet:"編み物"}};
-const sampleText=(c,l)=>{const v=SAMPLE_T[l==="ja"?"ja":"ko"][c]||SAMPLE_T.ko.knit;return typeof v==="function"?v(innerWidth<=820):v};
-const sampleFont=l=>l==="ja"?"Noto Sans JP":"Noto Sans KR";
+const sampleText=(c,l)=>{const v=(SAMPLE_T[l]||SAMPLE_T.ko)[c]||SAMPLE_T.ko.knit;return typeof v==="function"?v(innerWidth<=820):v};
+const sampleFont=l=>l==="ja"?"Noto Sans JP":l==="en"?"Inter":"Noto Sans KR";
 txtEl.value=sampleText("knit",lang);
 let uid=1,cur=null,selR={a:0,b:0},prevText=txtEl.value;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -378,7 +379,7 @@ const num=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)?v:d};
 const mkBox=o=>({id:uid++,text:"",styles:[],G:{...DG},align:"left",x:0,y:0,w:40,h:40,full:false,...o});
 let boxes=[mkBox({text:prevText,styles:Array.from({length:prevText.length},()=>null),full:true})];cur=boxes[0].id;boxes[0].G.font=sampleFont(lang);
 const B=()=>boxes.find(b=>b.id===cur)||boxes[0];
-function applyLang(){setTimeout(()=>{fitBar();if(fit)fitZoom();render()});document.documentElement.lang=lang;document.querySelectorAll("[data-i]").forEach(e=>e.textContent=TX[lang][e.dataset.i]);$("lko").classList.toggle("on",lang==="ko");$("len").classList.toggle("on",lang==="en");$("lja").classList.toggle("on",lang==="ja");document.querySelectorAll("[data-ti]").forEach(e=>e.title=TX[lang][e.dataset.ti]);$("fname").placeholder=TX[lang].fph;updLabels();updNav();updInfo()}
+function applyLang(){syncFontB();setTimeout(()=>{fitBar();if(fit)fitZoom();render()});document.documentElement.lang=lang;document.querySelectorAll("[data-i]").forEach(e=>e.textContent=TX[lang][e.dataset.i]);$("lko").classList.toggle("on",lang==="ko");$("len").classList.toggle("on",lang==="en");$("lja").classList.toggle("on",lang==="ja");document.querySelectorAll("[data-ti]").forEach(e=>e.title=TX[lang][e.dataset.ti]);$("fname").placeholder=TX[lang].fph;updLabels();updNav();updInfo()}
 const S=()=>({cols:clamp(Math.round(num("cols",122)),5,400),rows:clamp(Math.round(num("rows",46)),5,500),
 gst:clamp(num("gst",22),3,80),grw:clamp(num("grw",30),3,100),a:$("colA").value,b:$("colB").value});
 function shade(h,f){const n=parseInt(h.slice(1),16);const c=[n>>16,(n>>8)&255,n&255].map(v=>clamp(Math.round(v*f),0,255));return`rgb(${c})`}
@@ -400,9 +401,9 @@ function activate(id){cur=id;const b=B();txtEl.value=b.text;prevText=b.text;cons
 const FM={
 "Noto Sans KR":{l:"Noto Sans KR",c:'"Noto Sans KR"',g:["Noto Sans KR"]},
 "Noto Serif KR":{l:"Noto Serif KR",c:'"Noto Serif KR"',g:["Noto Serif KR"]},
-"NeoDunggeunmo":{l:"Neo둥근모",c:'"NeoDunggeunmo"',g:["NeoDunggeunmo"],px:16},
-"DOSGothic":{l:"DOS고딕",c:'"DOSGothic"',g:["DOSGothic"],px:16},
-"DOSMyungjo":{l:"DOS명조",c:'"DOSMyungjo"',g:["DOSMyungjo"],px:16},
+"NeoDunggeunmo":{l:"Neo둥근모",le:"NeoDunggeunmo",c:'"NeoDunggeunmo"',g:["NeoDunggeunmo"],px:16},
+"DOSGothic":{l:"DOS고딕",le:"DOS Gothic",c:'"DOSGothic"',g:["DOSGothic"],px:16},
+"DOSMyungjo":{l:"DOS명조",le:"DOS Myungjo",c:'"DOSMyungjo"',g:["DOSMyungjo"],px:16},
 "Inter":{l:"Inter",c:'"Inter"',g:["Inter"]},
 "Baskervville":{l:"Baskervville",c:'"Baskervville"',g:["Baskervville"]},
 "Tiny5":{l:"Tiny5",c:'"Tiny5"',g:["Tiny5"],px:8},
@@ -857,7 +858,7 @@ function setSample(c,l){const b=B(),n=CRAFT_DEF[c],t=sampleText(c,l);b.text=t;b.
  txtEl.value=t;prevText=t;setVal("fs",n.fs);$("colA").value=n.a;$("colB").value=n.b;sampleCraft=c;sampleLang=l;setSel(t.length,t.length);syncTb();headTone();pushHist()}
 function applySample(_,to){if(!sampleCraft||!CRAFT_DEF[to])return;if(!isSample()){sampleCraft=null;return}setSample(to,lang)}
 /* switching UI language swaps an untouched sample text for that language's */
-function langSample(){if(sampleCraft&&(lang==="ja")!==(sampleLang==="ja")&&isSample()){setSample(sampleCraft,lang);updPanel();build()}else if(sampleCraft&&isSample())sampleLang=lang}
+function langSample(){if(sampleCraft&&lang!==sampleLang&&isSample()){setSample(sampleCraft,lang);updPanel();build()}}
 $("craft").onchange=e=>{const old=CRAFT_GAUGE[craft],nw=CRAFT_GAUGE[e.target.value],oS=CRAFT_SIZE[craft],nS=CRAFT_SIZE[e.target.value];
 if(!autoSize&&!lastOpt&&num("cols",0)===oS[0]&&num("rows",0)===oS[1]){setVal("cols",nS[0]);setVal("rows",nS[1])}craft=e.target.value;applySample(old===nw?null:0,e.target.value);
 if(num("gst",0)===old[0]&&num("grw",0)===old[1]){setVal("gst",nw[0]);setVal("grw",nw[1]);if(!B().full&&lastOpt)optimize(lastOpt);else{if(fit)fitZoom();build()}}else render()};
@@ -1058,11 +1059,12 @@ x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,160,160);x.fillStyle="#d9d9d9";for(l
 ["gst","grw"].forEach(i=>$(i).addEventListener("input",drawGG));
 /* font picker: language tabs, each font shown in its own face */
 let fTab="ko";
-function syncFontB(){const f=$("font").value;$("fontB").textContent=(FM[f]||{}).l||f}
+const fLabel=id=>{const f=FM[id]||{};return(lang!=="ko"&&f.le)||f.l||id};
+function syncFontB(){$("fontB").textContent=fLabel($("font").value)}
 function fillFonts(){const cur=$("font").value,ids=Object.keys(FM).filter(id=>(FLANG[id]||"local")===fTab);
  const loc=Object.keys(FM).some(id=>!FLANG[id]);document.querySelector('#ftabs [data-l=local]').hidden=!loc;
  [...$("ftabs").children].forEach(b=>b.classList.toggle("on",b.dataset.l===fTab));
- $("flist").innerHTML=ids.map(id=>`<button class="ib${id===cur?" on":""}" type="button" data-f="${id.replace(/"/g,"&quot;")}" style="font-family:${FM[id].c.replace(/"/g,"'")},sans-serif">${(FM[id].l||id).replace(/</g,"&lt;")}${FM[id].px?"<small>pixel</small>":""}</button>`).join("")}
+ $("flist").innerHTML=ids.map(id=>`<button class="ib${id===cur?" on":""}" type="button" data-f="${id.replace(/"/g,"&quot;")}" style="font-family:${FM[id].c.replace(/"/g,"'")},sans-serif">${fLabel(id).replace(/</g,"&lt;")}${FM[id].px?"<small>pixel</small>":""}</button>`).join("")}
 $("ftabs").onclick=e=>{const b=e.target.closest("button[data-l]");if(!b)return;fTab=b.dataset.l;fillFonts()};
 $("flist").onclick=e=>{const b=e.target.closest("button[data-f]");if(!b)return;$("font").value=b.dataset.f;$("font").dispatchEvent(new Event("change"));syncFontB();$("fontPop").hidden=true};
 function fillFs(){const P=(FM[B().G.font]||{}).px,L=P?[1,2,3,4,5,6,8].map(k=>k*P):[8,10,12,14,16,18,20,24,28,32,36,40],m=$("fsMenu");
