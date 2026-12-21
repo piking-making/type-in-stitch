@@ -13,6 +13,7 @@
 :root{--bg:#f2f2f7;--panel:#fff;--fg:#1f1f23;--mute:#6b6b73;--gray:#96969b;--line:#d9d9de;--accent:#1f1f23;--accent-fg:#fff;--div:#f2f2f7;
 --mono:"Cutive Mono","Courier New",monospace;--shadow:0 4px 6px rgba(0,0,0,.15);color-scheme:light}
 [hidden]{display:none!important}
+html.waiting,html.waiting *{cursor:wait!important}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:500 12px/1.4 "Noto Sans KR",system-ui,sans-serif;height:100vh;position:relative;overflow:hidden}
 button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:4px;padding:0 12px;height:28px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
@@ -969,7 +970,11 @@ return((gT?gK/gT:1)+(sT?sK/sT:1))/2}
 let lastOpt=null;
 async function natWidth(b,f){const R=Math.min(500,Math.ceil(b.text.split("\n").length*f*3+f)+6);setVal("cols",400);setVal("rows",R);Object.assign(b,{full:false,x:0,y:0,w:400,h:R});await waitBuild();
 const s=S();let x0=1e9,x1=-1;for(let r=0;r<s.rows;r++)for(let q=0;q<s.cols;q++)if(bits[r*s.cols+q]){if(q<x0)x0=q;if(q>x1)x1=q}return x1>=0?x1-x0+1:0}
-async function optimize(mode){lastOpt=mode;const t=TX[lang],b=B(),btns=[$("optMin"),$("optBest")],need=OPT.ratio[mode];
+/* while optimizing, only the mouse cursor shows a spinner; the screen is not repainted mid-calculation */
+async function optimize(mode){if(!B().text.trim())return optimizeRun(mode);document.documentElement.classList.add("waiting");
+ await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
+ try{return await optimizeRun(mode)}finally{document.documentElement.classList.remove("waiting")}}
+async function optimizeRun(mode){lastOpt=mode;const t=TX[lang],b=B(),btns=[$("optMin"),$("optBest")],need=OPT.ratio[mode];
 if(!b.text.trim()){$("hintL").textContent=t.optEmpty;return}
 btns.forEach(x=>x.disabled=true);$("hintL").textContent=t.optRun;
 const fs0=b.G.fs,ar0=S().gst/S().grw,wasFull=b.full,fullW=S().cols,nat0=b.wRel?await natWidth(b,fs0):0,W0=wasFull?fullW:b.wRel?(b.wRel>=.97?400*fs0/Math.max(1,fs0):Math.max(1,b.wRel*nat0)):b.w,st0=b.styles.map(x=>x&&x.fs),nL=Math.max(1,(lay[b.id]&&lay[b.id].lines.length)||b.text.split("\n").length);
